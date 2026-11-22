@@ -93,7 +93,9 @@ as the live reference. The load-bearing parts:
   The flake's own source (`self`, passed through mkHost specialArgs) is copied to
   `/home/nixos/github/nixos` by an activation script at boot, so the live session can
   `nixos-install --flake ~/github/nixos#<host>` offline (the store path rides the image
-  closure); the copy is git-cleaned — no `.git`.
+  closure); the copy is git-cleaned — no `.git`. VM guest integrations (qemu-guest-agent,
+  SPICE vdagent, open-vm-tools, Hyper-V + Xen daemons) let the ISO run as a guest for test
+  installs; the live env no longer ships host-side VM tooling (qemu_full/virt-manager/libvirtd).
 - **`modules/nixos/desktop/base.nix`** — shared desktop plumbing (fonts, portals, xdg). DE modules
   enable it themselves, so a host sets exactly one switch to get a working session; an `assertions`
   guard makes enabling two DEs fail evaluation.

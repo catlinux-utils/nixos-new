@@ -157,8 +157,46 @@ in
     algorithm = "zstd";
   };
 
-  # for `nixos-install --flake` from the live env (nh rides the always-on nh.nix)
-  environment.systemPackages = [ pkgs.git ];
+  # live-env tooling: git for `nixos-install --flake` from the live env (nh
+  # rides the always-on nh.nix); virt-what detects the hypervisor; the rest are
+  # install/repair + diagnostics (hardware info, exFAT, unmount debugging,
+  # network troubleshooting, process/disk viewers)
+  environment.systemPackages = with pkgs; [
+    git
+    virt-what
+
+    # hardware
+    dmidecode
+    lshw
+
+    # filesystems
+    exfatprogs
+
+    # diagnostics
+    htop
+    btop
+    ncdu
+    mtr
+    iperf3
+    ethtool
+    lsof
+  ];
+
+  # VM guest integrations — the ISO is meant to run AS a guest (test installs
+  # under QEMU/KVM, VMware, Hyper-V, Xen, VirtualBox), not to host VMs. Mirrors
+  # upstream's graphical install CD (installation-cd-graphical-base.nix).
+  services.spice-vdagentd.enable = true; # SPICE clipboard/agent (virt-manager, QEMU)
+  services.qemuGuest.enable = true; # qemu-guest-agent (graceful shutdown, fs-freeze)
+  virtualisation.vmware.guest.enable = pkgs.stdenv.hostPlatform.isx86; # open-vm-tools
+  virtualisation.hypervGuest.enable =
+    pkgs.stdenv.hostPlatform.isx86 || pkgs.stdenv.hostPlatform.isAarch64;
+  services.xe-guest-utilities.enable = pkgs.stdenv.hostPlatform.isx86; # Xen
+  # VirtualBox guest additions rely on an out-of-tree kernel module that lags
+  # kernel releases — upstream keeps it off; enable only on a pinned kernel.
+  virtualisation.virtualbox.guest.enable = false;
+
+  # keep the entropy pool fed on low-entropy VMs (haveged)
+  services.haveged.enable = true;
 
   # repo copy at ~/github/nixos: in the ISO closure (offline nixos-install),
   # fresh every boot (/home is tmpfs) but guarded — activation runs on every
@@ -190,6 +228,7 @@ in
       squashfsCompression = "zstd -Xcompression-level 6"; # upstream default is 19
       # compressImage = true;                  # whole-ISO zstd → .iso.zst
       # includeSystemBuildDependencies = true; # offline installs (large ISO)
+      grubTheme = null;
     };
   };
 }

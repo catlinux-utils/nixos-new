@@ -457,7 +457,11 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       ModemManager, CJK fonts + full Nerd Font dropped (plain JetBrains Mono + symbols-only +
       a fontconfig alias keeps "JetBrainsMono Nerd Font" resolving — the bar's icon glyphs fall
       back through fontconfig), vscode/mpv/pinta/yt-dlp/prefetch-tools off via `cfg.home.*`
-      kill switches
+      kill switches. 2026-11-22: dropped the VM *host* tooling (qemu_full, virt-manager,
+      virt-viewer, edk2-ovmf, libvirtd — dead weight on a live ISO) and added VM *guest*
+      integrations instead (qemu-guest-agent, SPICE vdagent, open-vm-tools, Hyper-V + Xen
+      daemons; VirtualBox kept off upstream-style) so the ISO runs cleanly as a guest for test
+      installs — mirrors upstream's `installation-cd-graphical-base.nix`
 - **impermanence (stateless root) — declined** (2026-10-27, user decision): the stateless-root
   workflow doesn't fit how these machines are used; hosts keep a conventional persistent root.
   Preservation was evaluated as the modern alternative — moot with this decision. The Phase 2
