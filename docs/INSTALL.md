@@ -39,8 +39,7 @@ sudo ./scripts/nixos-mount
 #    mounts land in the config and the installed system won't boot.
 #    Run from repo root; sudo — the btrfs probe needs root; the redirect
 #    keeps the file owned by the live-session user:
-sudo nixos-generate-config --show-hardware-config --root /mnt \
-  > hosts/desktop/hardware-configuration.nix
+sudo nixos-generate-config --show-hardware-config --root /mnt > hosts/desktop/hardware-configuration.nix
 
 # 4. Install (root: nixos-install lays down the target's system closure)
 sudo nixos-install --flake .#desktop --root /mnt
@@ -69,8 +68,7 @@ sudo ./scripts/nixos-mount
 
 # 3. Generate hardware config INTO THE REPO (tracked, host-specific;
 #    --root /mnt required — see note in Option A)
-sudo nixos-generate-config --show-hardware-config --root /mnt \
-  > hosts/desktop/hardware-configuration.nix
+sudo nixos-generate-config --show-hardware-config --root /mnt > hosts/desktop/hardware-configuration.nix
 
 # 4. Install (root: nixos-install lays down the target's system closure)
 sudo nixos-install --flake .#desktop --root /mnt

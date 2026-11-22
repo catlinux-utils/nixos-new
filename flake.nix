@@ -83,11 +83,11 @@
       overlays.default = unstable-overlay;
 
       # makes `nix fmt` work
-      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
 
       devShells.${system}.default = nixpkgs.legacyPackages.${system}.mkShell {
         packages = with nixpkgs.legacyPackages.${system}; [
-          nixfmt-rfc-style
+          nixfmt
           nil
         ];
       };
