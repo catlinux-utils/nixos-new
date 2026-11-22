@@ -63,7 +63,7 @@
           excluded=("$@")
           models=(''${(f)"$(ollama list 2>/dev/null | tail -n +2 | awk '{print $1}')"})
           if (( $#excluded > 0 )); then
-            models=(${models:|excluded})
+            models=($${models:|excluded})
           fi
           compadd -a models
         }
@@ -182,20 +182,20 @@
                   _arguments \
                     '(- *)'{-h,--help}'[Show help]' \
                     '*:model:->model'
-                  if [[ $state == model ]]; then
+                  if [[ $$state == model ]]; then
                     local -a selected_models
-                    selected_models=(${(@)words[2,CURRENT-1]})
-                    _ollama_models "${selected_models[@]}"
+                    selected_models=($${(@)words[2,CURRENT-1]})
+                    _ollama_models "$${selected_models[@]}"
                   fi
                   ;;
                 (rm)
                   _arguments \
                     '(- *)'{-h,--help}'[Show help]' \
                     '*:model:->model'
-                  if [[ $state == model ]]; then
+                  if [[ $$state == model ]]; then
                     local -a selected_models
-                    selected_models=(${(@)words[2,CURRENT-1]})
-                    _ollama_models "${selected_models[@]}"
+                    selected_models=($${(@)words[2,CURRENT-1]})
+                    _ollama_models "$${selected_models[@]}"
                   fi
                   ;;
                 (cp)
