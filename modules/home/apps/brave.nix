@@ -15,6 +15,8 @@
         "--password-store=gnome-libsecret" # gnome-keyring, wired in desktop/hyprland.nix
         "--enable-accelerated-video-decode"
         "--disable-features=WaylandWpColorManagerV1"
+        "--enable-features=MiddleClickAutoscroll"
+
       ];
     };
 
