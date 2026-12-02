@@ -8,7 +8,7 @@ Guidance for AI agents (and humans) working in this repo. The roadmap lives in
 
 A NixOS flake managing multiple machines (`desktop`, `laptop`, `server`, plus `wsl` — a
 NixOS-WSL dev host, Phase 1.5) with Home Manager wired in as a NixOS module, and building a
-live installer ISO (`hosts/installer` — a host that builds as an image, Phase 6). All custom
+live installer ISO (`hosts/installer` — a host that builds as an image, Phase 5). All custom
 options live under the `cfg.*` namespace. Rebuilds happen through `nh`. Hosts run Lix, pinned
 to nixpkgs **26.05** + Home Manager **release-26.05**.
 
@@ -54,7 +54,7 @@ hosts/<name>/          default.nix (machine profile + feature switches) +
                        hardware-configuration.nix; wsl has none (NixOS-WSL owns boot/disks)
 hosts/common.nix       fleet-wide git commit identity defaults (mkDefault, imported by mkHost)
 hosts/desktop-lite.nix desktop variant: override module force-dropping heavy features
-hosts/installer/       live ISO (Phase 6) — a mkHost host whose config boots as an image:
+hosts/installer/       live ISO (Phase 5) — a mkHost host whose config boots as an image:
                        greetd-autologin Hyprland live env; built with
                        nixos-rebuild build-image --image-variant iso
 wallpapers/            shared wallpaper collection (desktop, laptop, installer)

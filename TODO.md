@@ -4,7 +4,7 @@ Only items actionable right now. Phases and long-term work live in [PLAN.md](PLA
 
 ## Next
 
-- [ ] Phase 3 key setup (one-time, on this nix-capable machine): `nix run nixpkgs#age -- --version`
+- [ ] Phase 7 key setup (one-time, on this nix-capable machine): `nix run nixpkgs#age -- --version`
       → generate the master identity (`age-keygen -o ~/.config/sops/age/keys.txt`), back it up
       **off-repo**, replace the placeholder recipient in `.sops.yaml` with its public key
 - [ ] Per host (Phase 2): replace placeholder `hardware-configuration.nix` with real
@@ -34,13 +34,13 @@ Scoped in [PLAN §2.2](PLAN.md); implement after doc sign-off — small items fi
       slimming pass dropped BIOS/GRUB; autologin resolves to the `hyprland-uwsm` session;
       boot-tested in a VM through several fix rounds — uwsm autodetect session, hyprpaper 0.8
       conf, fidelity palette). Remaining: write the .iso to USB and do one real install from it
-- [ ] Phase 6 dormant modules — enable per host when relevant: `cfg.updates.*` (manual nh
+- [ ] Phase 5 dormant modules — enable per host when relevant: `cfg.updates.*` (manual nh
       vs auto trade-off), `cfg.attic.*` (server; waits on the sops key + a secret).
       `cfg.boot.secureBoot.*` is live everywhere but wsl (2026-11-04) — first real boot per host
       still pends: autoKeys generates the sbctl bundle, autoEnrollKeys stages firmware enrollment
 - [ ] nixos-hardware — replace placeholder imports in `hosts/laptop` + `hosts/server`
       `default.nix` with real model modules (`desktop`/`desktop-lite` done 2026-11-05:
       common-gpu-amd + common-cpu-amd + gigabyte-b650)
-- [ ] Phase 4 leftovers — Plasma/OBS are wired (dormant/opt-in), waiting on a host that uses
+- [ ] Phase 3 leftovers — Plasma/OBS are wired (dormant/opt-in), waiting on a host that uses
       them
-- [ ] Phase 5 leftover — cache strategy (Cachix or GH actions cache) if the CI checks get slow
+- [ ] Phase 4 leftover — cache strategy (Cachix or GH actions cache) if the CI checks get slow

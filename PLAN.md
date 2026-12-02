@@ -60,7 +60,7 @@ hardware-configuration.nix), `modules/nixos/` and `modules/home/` (auto-imported
 feature modules grouped into category folders — `core/`, `boot/`, `desktop/`, `devices/`,
 `network/`, `security/`, `gaming/`, `services/`, `maintenance/` on the system side; `apps/`,
 `cli/`, `desktop/`, `keys/`, `theming/` on the home side; reorganized 2026-10-30, the checkout is
-the live tree), `scripts/` (disk helpers), `secrets/` (sops, Phase 3).
+the live tree), `scripts/` (disk helpers), `secrets/` (sops, Phase 7).
 
 ### 1.3 `lib/`
 
@@ -128,7 +128,7 @@ Per-host switch wiring: [docs/OPTIONS.md](docs/OPTIONS.md) host matrices. Foreig
 ### 1.9 Root files
 
 `.gitignore` (results, `.direnv/`, `secrets/*` with the placeholder README re-included),
-`.editorconfig`, `secrets/README.md` (placeholder until Phase 3).
+`.editorconfig`, `secrets/README.md` (placeholder until Phase 7).
 
 ### 1.10 Verification strategy
 
@@ -236,7 +236,7 @@ first-deploy rule does not bite here (`wsl -d <distro> -u root` is always availa
       at first deploy (dashboards alone don't page anyone)
 - [ ] Disk layout decisions per host — record in ARCHITECTURE.md. Disk layout, snapshots, and
       `backup.nix` are one **state-management decision per host** — pick the combination together,
-      not independently (stateless root declined, see Phase 6)
+      not independently (stateless root declined, see Phase 5)
 
 **nixos-hardware (all hosts)** — default mechanism for per-model/per-GPU wiring, imported per
 host as `inputs.nixos-hardware.nixosModules.<model-or-common>` (real imports on `desktop`/
@@ -257,7 +257,7 @@ remotely.
 Drop-in §1.5-pattern modules; enable per host in the host file (or a variant override module). All landed (options
 and host wiring: [docs/OPTIONS.md](docs/OPTIONS.md)): `firmware.nix`, `storage.nix`,
 `bluetooth.nix`, `printing.nix`, `geolocation.nix`, `tailscale.nix`, `syncthing.nix`,
-`backup.nix` (dormant — credentials must be sops-decrypted files, Phase 3), the server trio
+`backup.nix` (dormant — credentials must be sops-decrypted files, Phase 7), the server trio
 `hardening.nix` / `fail2ban.nix` / `monitoring.nix` (server enables hardening + fail2ban;
 monitoring dormant, none of it opens the firewall), the laptop batch — `power.nix` (governors
 mutually exclusive via assertion, thermald, `cfg.power.lidSwitch`), `fprintd.nix`, Wi-Fi toggles
@@ -348,24 +348,7 @@ Medium — new modules/options:
       need their own). Caveats kept in the lua: monitor workspace mapping targets DP-3/HDMI-A-1;
       Lua config needs Hyprland ≥ 0.53 (26.05 satisfies).
 
-## Phase 3 — Secrets (sops-nix) `[ ]`
-
-- [x] Add `sops-nix` input (follows nixpkgs)
-- [x] Host keys: prefer `sops.age.sshKeyPaths` (derive from each host's existing SSH host key — no
-      separate enrollment step); document manual age-identity enrollment only as fallback (set
-      `sops.age.keyFile` on such hosts)
-- [ ] Back up the master age identity **off-repo** — losing it makes every committed secret
-      unrecoverable (user action; blocks the next two)
-- [x] `.sops.yaml` creation rules (placeholder recipient until the master key exists);
-      `secrets/*.yaml` committed **encrypted only** (gitignore allows them, nothing else)
-- [x] `modules/nixos/security/secrets.nix` behind `cfg.secrets.enable` — no host enables it until secrets
-      exist
-- [x] Add "wire a secret" recipe to AGENTS.md, including the **store-leak rule**: never
-      interpolate a decrypted value into a config — anything that lands in the Nix store is
-      world-readable. Consumers (NixOS or HM modules) reference the decrypted file via
-      `config.sops.secrets.<name>.path`, never the value
-
-## Phase 4 — Per-DE home configs `[ ]`
+## Phase 3 — Per-DE home configs `[ ]`
 
 - [x] GNOME: dconf-based HM config (`modules/home/desktop/gnome.nix`) gated on the DE switch — minimal
       sane defaults; extend with more `dconf.settings` entries as preferences emerge
@@ -426,7 +409,7 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       the vendored-verbatim convention survives; the vendored rasi/hyprlock fonts were swapped
       MesloLGS → JetBrainsMono
 
-## Phase 5 — CI `[ ]`
+## Phase 4 — CI `[ ]`
 
 - [x] GitHub Actions (manual `workflow_dispatch` only — user decision, no push/PR triggers):
       install nix (DeterminateSystems/nix-installer-action), `nix fmt -- --check .`,
@@ -438,7 +421,7 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       keeps the 26.05 pin fresh and surfaces nixpkgs breakage early
 - [ ] Cache strategy (Cachix or GH actions cache) if checks get slow
 
-## Phase 6 — Extras (unscheduled) `[ ]`
+## Phase 5 — Extras (unscheduled) `[ ]`
 
 - [x] Installer ISO (implemented 2026-10-28) — `hosts/installer`: a normal mkHost host that
       builds as an image — greetd autologin into the repo's uwsm Hyprland desktop (GDM until
@@ -488,7 +471,7 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
 - [x] own binary cache (attic) — dormant module (2026-10-28): `cfg.attic.{enable, port,
       environmentFile, settings}` wrapping upstream `services.atticd`; the token must come from a
       sops-decrypted file via `config.sops.secrets.<name>.path` (store-leak rule — asserted at
-      eval time). Enabling waits on the Phase 3 sops key
+      eval time). Enabling waits on the Phase 7 sops key
 - [x] disko + nixos-hardware per host (2026-10-28) — `hosts/<host>/disko.nix` with Btrfs-on-LUKS
       layouts (desktop: single cryptroot; laptop: cryptroot + swapfile; server: cryptroot +
       separate cryptdata for /var/lib/docker, syncthing, backups). nixos-hardware placeholder
@@ -514,6 +497,23 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       `cfg.nh.flakeDir`); the per-host enablement trade-off against the manual nh workflow stays
       open
 - [ ] NixOS-WSL host variant — promoted to Phase 1.5
+
+## Phase 7 — Secrets (sops-nix) `[ ]` — deferred to later
+
+- [x] Add `sops-nix` input (follows nixpkgs)
+- [x] Host keys: prefer `sops.age.sshKeyPaths` (derive from each host's existing SSH host key — no
+      separate enrollment step); document manual age-identity enrollment only as fallback (set
+      `sops.age.keyFile` on such hosts)
+- [ ] Back up the master age identity **off-repo** — losing it makes every committed secret
+      unrecoverable (user action; blocks the next two)
+- [x] `.sops.yaml` creation rules (placeholder recipient until the master key exists);
+      `secrets/*.yaml` committed **encrypted only** (gitignore allows them, nothing else)
+- [x] `modules/nixos/security/secrets.nix` behind `cfg.secrets.enable` — no host enables it until secrets
+      exist
+- [x] Add "wire a secret" recipe to AGENTS.md, including the **store-leak rule**: never
+      interpolate a decrypted value into a config — anything that lands in the Nix store is
+      world-readable. Consumers (NixOS or HM modules) reference the decrypted file via
+      `config.sops.secrets.<name>.path`, never the value
 
 ---
 

@@ -27,7 +27,7 @@ These modules apply on every host — only their value options are configurable:
 | `core/nix.nix` | — | Lix, flakes, allowUnfree, store optimisation, pinned registry, no channels, GC-survivor settings for direnv |
 | `core/nh.nix` | `cfg.nh.flakeDir` (path, `/etc/nixos`; mkHost defaults it to `/home/<user>/github/nixos`) | `nh` CLI + daily GC (`--keep 5 --keep-since 3d`); flake path via `NH_FLAKE` |
 | `core/locale.nix` | `cfg.locale.timeZone` (str, `Europe/Warsaw`) · `cfg.locale.defaultLocale` (str, `pl_PL.UTF-8`) · `cfg.locale.keyboard` (str, `pl`) | timezone; Polish system language (LANG + all LC_* categories, so localized apps, date/number/currency formatting and collation); console + X/Wayland keymap |
-| `core/users.nix` | `cfg.user.name` (str, `cat`) · `cfg.user.fullName` (str, `ThePolishcat`) · `cfg.user.initialPassword` (nullOr str, `"cat"`) | creates the main user (wheel, zsh login shell); password only for first deploy |
+| `core/users.nix` | `cfg.user.name` (str, `cat`) · `cfg.user.fullName` (str, `cat`) · `cfg.user.initialPassword` (nullOr str, `"cat"`) | creates the main user (wheel, zsh login shell); password only for first deploy |
 | `mkHost.nix` (lib/) | `cfg.repo.remote` (nullOr str, `null`) | origin URL for the flake working copy; `scripts/nixos-copy-repo` reads it from the host file and preconfigures the delivered copy's git (origin + main tracking, owned by `cfg.user.name`) — hardware-configuration changes can then be committed and pushed from the host (identity: `cfg.home.git`) |
 
 ## System feature switches
@@ -199,7 +199,7 @@ Identity/locale/git rows: `cfg.locale.*` and `cfg.home.git.*` are fleet defaults
 | `cfg.storage.btrfs.enable` / `.light` | ✓ | ✓ (light) | ✓ | – |
 | `cfg.nh.flakeDir` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/nixos` (WSL-specific) |
 | `cfg.repo.remote` | `git@github.com:catlinux-utils/nixos-new.git` | same | same | same |
-| `cfg.home.git.name` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` |
+| `cfg.home.git.name` | `cat` | `cat` | `cat` | `cat` |
 | `cfg.home.theming.wallpaper` | `wallpapers/dusk.png` (install-time default) | `wallpapers/dusk.png` (palette seed) | – | – |
 | `cfg.home.hyprland.lock` | ✓ | – | – | – |
 | `cfg.home.theming.enable` | ✓ | ✓ | – | – |
