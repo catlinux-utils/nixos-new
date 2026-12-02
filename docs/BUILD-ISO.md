@@ -31,9 +31,9 @@ nixos-rebuild build-image --flake .#installer --image-variant iso
 # without --image-variant, the command lists the host's available variants
 ```
 
-Equivalent low-level form — what `build-image` runs under the hood, and what CI
-evaluates (`nix flake check` never builds the ISO, it only instantiates this
-derivation):
+Equivalent low-level form — what `build-image` runs under the hood. `nix flake
+check` evaluates the host configs but does not instantiate this image derivation;
+CI runs the explicit eval below:
 
 ```bash
 nix build .#nixosConfigurations.installer.config.system.build.images.iso

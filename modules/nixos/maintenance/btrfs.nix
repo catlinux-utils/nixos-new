@@ -5,18 +5,20 @@
   ...
 }:
 {
-  options.cfg.btrfsMaintenance.enable = lib.mkEnableOption ''
-    Btrfs maintenance: weekly scrub + monthly balance. For Btrfs hosts; hosts
-    pick the aggressiveness via cfg.btrfsMaintenance.light (laptop).
-  '';
-
-  options.cfg.btrfsMaintenance.light = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = ''
-      Lighter schedule for battery/portable machines: monthly scrub, no
-      balance timer. Only applies when cfg.btrfsMaintenance.enable is set.
+  options.cfg.btrfsMaintenance = {
+    enable = lib.mkEnableOption ''
+      Btrfs maintenance: weekly scrub + monthly balance. For Btrfs hosts; hosts
+      pick the aggressiveness via cfg.btrfsMaintenance.light (laptop).
     '';
+
+    light = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Lighter schedule for battery/portable machines: monthly scrub, no
+        balance timer. Only applies when cfg.btrfsMaintenance.enable is set.
+      '';
+    };
   };
 
   # Self-gating: switches set on hosts whose generated hardware config isn't
@@ -25,7 +27,7 @@
     lib.mkIf
       (
         config.cfg.btrfsMaintenance.enable
-        && builtins.any (fs: fs.fsType or "" == "btrfs") (builtins.attrValues config.fileSystems)
+        && lib.any (fs: fs.fsType or "" == "btrfs") (builtins.attrValues config.fileSystems)
       )
       {
         services.btrfs.autoScrub = {

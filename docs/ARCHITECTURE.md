@@ -40,8 +40,8 @@ flake.nix
         config.system.build.images.iso). greetd autologs the `nixos` user into the repo's
         Hyprland desktop at boot. Build on a Nix machine:
         `nixos-rebuild build-image --flake .#installer --image-variant iso` —
-        CI evaluates the ISO derivation only, never builds it
-        (hardware.enableAllHardware makes the closure huge)
+        CI evaluates the ISO derivation only, never builds it (the full desktop
+        closure makes the image large)
 
 nh (configured in modules/nixos/core/nh.nix, flake path = cfg.nh.flakeDir):
   nh os switch    builds & activates nixosConfigurations.<hostname>  (OS + Home Manager)
@@ -86,9 +86,9 @@ as the live reference. The load-bearing parts:
   Manager session, greetd autologin into the uwsm Hyprland desktop, theming riding the desktop
   host's wallpaper set) that has no hardware-configuration.nix and builds as an IMAGE. It
   imports upstream `profiles/base.nix` + `profiles/installation-device.nix` via absolute
-  `pkgs.path` references and `disabledModules` drops upstream's `channel.nix`/`clone-config.nix`
+  `inputs.nixpkgs` references and `disabledModules` drops upstream's `channel.nix`/`clone-config.nix`
   (channel-era mechanisms at odds with flake installs). `cfg.user.name` points at the
-  profile's passwordless `nixos` account so `users.nix` and Home Manager target it instead of
+  profile's passwordless `nixos` account so `core/users.nix` and Home Manager target it instead of
   creating a locked `cat` user. `cfg.boot` stays off — the ISO variant owns the loader.
   The flake's own source (`self`, passed through mkHost specialArgs) is copied to
   `/home/nixos/github/nixos` by an activation script at boot, so the live session can

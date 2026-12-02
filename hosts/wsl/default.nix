@@ -13,7 +13,7 @@
 
   wsl = {
     enable = true;
-    # must agree with the user modules/nixos/users.nix creates
+    # must agree with the user modules/nixos/core/users.nix creates
     defaultUser = config.cfg.user.name;
   };
 

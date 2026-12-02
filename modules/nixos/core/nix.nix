@@ -1,5 +1,4 @@
 {
-  lib,
   config,
   pkgs,
   inputs,
@@ -20,7 +19,7 @@
         "root"
         config.cfg.user.name
       ];
-      # dev-shell dependencies survive GC (pairs with modules/home/direnv.nix)
+      # dev-shell dependencies survive GC (pairs with modules/home/cli/direnv.nix)
       keep-outputs = true;
       keep-derivations = true;
     };

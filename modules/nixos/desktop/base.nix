@@ -17,9 +17,9 @@ in
         {
           assertion =
             lib.count lib.id [
-              config.cfg.desktop.gnome.enable
-              config.cfg.desktop.hyprland.enable
-              config.cfg.desktop.plasma.enable
+              cfg.gnome.enable
+              cfg.hyprland.enable
+              cfg.plasma.enable
             ] <= 1;
           message = "At most one desktop environment (gnome, hyprland, plasma) may be enabled.";
         }

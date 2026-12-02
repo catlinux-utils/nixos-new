@@ -44,13 +44,11 @@
       assertions = [
         {
           assertion =
-            lib.length (
-              lib.filter lib.id [
-                config.cfg.power.powerProfiles.enable
-                config.cfg.power.tlp.enable
-                config.cfg.power.autoCpufreq.enable
-              ]
-            ) <= 1;
+            lib.count lib.id [
+              config.cfg.power.powerProfiles.enable
+              config.cfg.power.tlp.enable
+              config.cfg.power.autoCpufreq.enable
+            ] <= 1;
           message = "cfg.power: powerProfiles, tlp and autoCpufreq are mutually exclusive — pick at most one governor";
         }
       ];

@@ -5,7 +5,7 @@
 }:
 {
   config = lib.mkIf osConfig.cfg.home.ssh.enable {
-    # client-side pair for the keys-only server in modules/nixos/ssh.nix
+    # client-side pair for the keys-only server in modules/nixos/network/ssh.nix
     programs.ssh = {
       enable = true;
       # the legacy default block is deprecated upstream — we set what we want

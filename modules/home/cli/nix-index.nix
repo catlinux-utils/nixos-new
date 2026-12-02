@@ -6,7 +6,7 @@
 }:
 {
   config = lib.mkIf osConfig.cfg.home.nix-index.enable {
-    # channel-less command-not-found (channels are off in modules/nixos/nix.nix)
+    # channel-less command-not-found (channels are off in modules/nixos/core/nix.nix)
     programs.nix-index = {
       enable = true;
       enableZshIntegration = true;

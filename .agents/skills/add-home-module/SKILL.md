@@ -48,7 +48,7 @@ Home Manager runs as a NixOS module here, so home modules read the host's switch
    `osConfig.cfg.desktop.gnome.enable`, as `modules/home/desktop/hyprland/` does for Hyprland.
 
 3. **Real examples:** `modules/home/cli/git.nix` (identity via `cfg.home.git.*`),
-   `modules/home/cli/shell.nix` (plain enable), `modules/home/desktop/hyprland/` (system-gated
+   `modules/home/cli/zsh.nix` (plain enable), `modules/home/desktop/hyprland/` (system-gated
    feature
    folder — no `default.nix` inside, one writer per settings key across its files).
 

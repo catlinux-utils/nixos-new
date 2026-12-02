@@ -19,11 +19,11 @@ These modules apply on every host — only their value options are configurable:
 
 | Module | Options (type, default) | Effect |
 |---|---|---|
-| `logging.nix` | — | journald: persistent storage + size cap |
-| `nix.nix` | — | Lix, flakes, allowUnfree, store optimisation, pinned registry, no channels, GC-survivor settings for direnv |
-| `nh.nix` | `cfg.nh.flakeDir` (path, `/etc/nixos`; mkHost defaults it to `/home/<user>/github/nixos`) | `nh` CLI + daily GC (`--keep 5 --keep-since 3d`); flake path via `NH_FLAKE` |
-| `locale.nix` | `cfg.locale.timeZone` (str, `Europe/Warsaw`) · `cfg.locale.defaultLocale` (str, `en_US.UTF-8`) · `cfg.locale.keyboard` (str, `pl`) | timezone, locale set, console + X/Wayland keymap |
-| `users.nix` | `cfg.user.name` (str, `cat`) · `cfg.user.fullName` (str, `ThePolishcat`) · `cfg.user.initialPassword` (nullOr str, `"cat"`) | creates the main user (wheel, zsh login shell); password only for first deploy |
+| `core/logging.nix` | — | journald: persistent storage + size cap |
+| `core/nix.nix` | — | Lix, flakes, allowUnfree, store optimisation, pinned registry, no channels, GC-survivor settings for direnv |
+| `core/nh.nix` | `cfg.nh.flakeDir` (path, `/etc/nixos`; mkHost defaults it to `/home/<user>/github/nixos`) | `nh` CLI + daily GC (`--keep 5 --keep-since 3d`); flake path via `NH_FLAKE` |
+| `core/locale.nix` | `cfg.locale.timeZone` (str, `Europe/Warsaw`) · `cfg.locale.defaultLocale` (str, `en_US.UTF-8`) · `cfg.locale.keyboard` (str, `pl`) | timezone, locale set, console + X/Wayland keymap |
+| `core/users.nix` | `cfg.user.name` (str, `cat`) · `cfg.user.fullName` (str, `ThePolishcat`) · `cfg.user.initialPassword` (nullOr str, `"cat"`) | creates the main user (wheel, zsh login shell); password only for first deploy |
 | `mkHost.nix` (lib/) | `cfg.git.remote` (nullOr str, `null`) | origin URL for the flake working copy; `scripts/nixos-copy-repo` reads it from the host file and preconfigures the delivered copy's git (origin + main tracking, owned by `cfg.user.name`) — hardware-configuration changes can then be committed and pushed from the host (identity: `cfg.home.git`) |
 
 ## System feature switches
@@ -100,6 +100,8 @@ maintenance is the `cfg.btrfsMaintenance` switch (`modules/nixos/maintenance/btr
 
 ### System feature switches (continued)
 
+| Option | Type, default | Effect |
+|---|---|---|
 | `cfg.btrfsMaintenance.enable` | bool, **off** | weekly scrub + monthly balance (`-dusage=50` on `/`) — Btrfs hosts flip it |
 | `cfg.btrfsMaintenance.light` | bool, **off** | lighter schedule for portables: monthly scrub, no balance timer |
 
@@ -123,7 +125,6 @@ maintenance is the `cfg.btrfsMaintenance` switch (`modules/nixos/maintenance/btr
 | `cfg.updates.auto.dates` / `.operation` / `.allowReboot` | str, `04:40` · enum `switch|boot`, `switch` · bool, off | timer schedule · switch vs stage-for-reboot · reboot consent |
 | `cfg.boot.secureBoot.autoKeys.enable` / `.measuredBoot.enable` | bool, off | auto-generate + auto-enroll the sbctl key bundle into firmware NVRAM · systemd-pcrlock PCR policy (caps boot generations at 4) |
 | `cfg.attic.port` / `.environmentFile` / `.settings` | port, `8080` · nullOr path, `null` (required when enabled) · attrs, `{}` | listen port (firewall-opened) · sops-decrypted env file — `config.sops.secrets.<name>.path`, never a value · settings.toml passthrough |
-| `cfg.home.theming.enable` / `.wallpapers` (laptop) | bool, off · listOf path | runtime theming for GNOME: matugen palette from wallpaper → GTK/Qt/bar/mako/kitty/hyprlock; wallpapers installed to `~/Pictures/Wallpapers/` |
 
 ## Desktop session
 
@@ -159,7 +160,7 @@ the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
 | `cfg.home.neovim.enable` | bool, on | neovim as default editor, vi/vim aliases |
 | `cfg.home.xdg.enable` | bool, on | XDG dirs + mime defaults |
 | `cfg.home.tools.enable` | bool, on | `home-manager` CLI in user env |
-| `cfg.home.direnv.enable` | bool, on | direnv + nix-direnv (nix.nix keeps dev-shell deps GC-safe) |
+| `cfg.home.direnv.enable` | bool, on | direnv + nix-direnv (`core/nix.nix` keeps dev-shell deps GC-safe) |
 | `cfg.home.nix-index.enable` | bool, on | nix-index (command-not-found) + comma (`run nix-index` once) |
 | `cfg.home.gpg.enable` | bool, on | gpg + gpg-agent with ssh-agent support |
 | `cfg.home.ssh.enable` | bool, on | ssh client: agent keys, connection multiplexing |
@@ -167,21 +168,20 @@ the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
 | `cfg.home.tmux.enable` | bool, **off** | tmux — ssh-serving hosts flip it (server does) |
 | `cfg.home.obs.enable` | bool, **off** | OBS Studio screen recording (needs a desktop session) |
 | `cfg.home.vscode.enable` | bool, on | VS Code + profile extensions (needs a desktop session) |
-| `cfg.home.desktopApps.enable` | bool, on | nemo-with-extensions, gparted, pinta (needs a desktop session) |
+| `cfg.home.desktopApps.enable` | bool, on | nemo-with-extensions, gparted (needs a desktop session; Pinta is split out) |
 | `cfg.home.brave.enable` | bool, on | Brave browser (needs a desktop session) |
 | `cfg.home.mpv.enable` | bool, on | mpv media player (needs a desktop session) |
-
 | `cfg.home.pinta.enable` | bool, on | Pinta image editor (split from desktopApps — pulls dotnet) |
 | `cfg.home.ytDlp.enable` | bool, on | yt-dlp in the CLI bundle (pulls the deno runtime) |
 | `cfg.home.prefetchTools.enable` | bool, on | nix-prefetch-git/-github (pulls the nix-*-dev closure) |
+| `cfg.home.theming.enable` | bool, **off** | runtime wallpaper theming: matugen extracts a Material-You palette from the running wallpaper into `~/.cache/theming/` (bar, kitty, mako, rofi, hyprlock; gtk css + the kvantum theme render straight into `~/.config`), waypaper (`SUPER+SHIFT+W`) is the picker, `wallswitch <image>` the CLI. Generated files are outside HM management. Works on any desktop (GNOME/Hyprland/Plasma) — GNOME manages wallpaper natively, theming recolors GTK/Qt. |
+| `cfg.home.theming.wallpapers` | listOf path, `[]` | shipped collection installed to `~/Pictures/Wallpapers/` (store symlinks; picking one copies it) |
+| `cfg.home.hyprland.wallpaper` | nullOr path, `null` | install-time default wallpaper — seeds `~/.local/state/theming/current` exactly once (the state copy is authoritative afterwards; deleting it re-seeds); on Hyprland it also gates hyprpaper (which always loads the state file), elsewhere it only feeds the palette. Requires `theming.enable`. |
+| `cfg.home.hyprland.lock` | bool, on | hypridle + hyprlock screen-lock stack (idle auto-lock, SUPER+L, sleep lock); one toggle for the pair — hypridle's `lock_cmd` invokes hyprlock. Off also drops brightnessctl. Hyprland-only. Passwordless accounts (the installer's live `nixos` user) must turn this off: nothing unlocks hyprlock against an empty shadow hash. |
 
 The app bundles and CLI tails above can be dropped per host — the installer ISO turns off
 `vscode`, `mpv`, `pinta`, `ytDlp` and `prefetchTools` for a slim live environment (browser,
 file manager and gparted stay useful during an install).
-| `cfg.home.theming.enable` | bool, **off** | runtime wallpaper theming: matugen extracts a Material-You palette from the running wallpaper into `~/.cache/theming/` (bar, kitty, mako, rofi, hyprlock; gtk css + the kvantum theme render straight into `~/.config`), waypaper (`SUPER+SHIFT+W`) is the picker, `wallswitch <image>` the CLI. Generated files are outside HM management. Works on any desktop (GNOME/Hyprland/Plasma) — GNOME manages wallpaper natively, theming recolors GTK/Qt. |
-| `cfg.home.theming.wallpapers` | listOf path, `[]` | shipped collection installed to `~/Pictures/Wallpapers/` (store symlinks; picking one copies it) |
-| `cfg.home.hyprland.wallpaper` | nullOr path, `null` | install-time default wallpaper — seeds `~/.local/state/theming/current` exactly once (the state copy is authoritative afterwards; deleting it re-seeds). Gates hyprpaper (which always loads the state file); null = hyprpaper off. Hyprland-only. |
-| `cfg.home.hyprland.lock` | bool, on | hypridle + hyprlock screen-lock stack (idle auto-lock, SUPER+L, sleep lock); one toggle for the pair — hypridle's `lock_cmd` invokes hyprlock. Off also drops brightnessctl. Passwordless accounts (the installer's live `nixos` user) must turn this off: nothing unlocks hyprlock against an empty shadow hash. Hyprland-only. |
 
 ## Per-host values
 
@@ -193,10 +193,10 @@ file manager and gparted stay useful during an install).
 | `cfg.nh.flakeDir` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/nixos` (WSL-specific) |
 | `cfg.git.remote` | `git@github.com:catlinux-utils/nixos-new.git` | same | same | same |
 | `cfg.home.git.name` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` |
-| `cfg.home.hyprland.wallpaper` | `./wallpapers/dusk.png` (install-time default) | – | – | – |
+| `cfg.home.hyprland.wallpaper` | `./wallpapers/dusk.png` (install-time default) | `./wallpapers/dusk.png` (palette seed) | – | – |
 | `cfg.home.hyprland.lock` | ✓ | – | – | – |
-| `cfg.home.theming.enable` | ✓ | – | – | – |
-| `cfg.home.theming.wallpapers` | `./wallpapers/` (dusk, dawn, moss, ember) | – | – | – |
+| `cfg.home.theming.enable` | ✓ | ✓ | – | – |
+| `cfg.home.theming.wallpapers` | `./wallpapers/` (dusk, dawn, moss, ember) | `./wallpapers/` (dusk, dawn, moss, ember) | – | – |
 
 `cfg.home.git.email` is `88453875+PolskiKocurek@users.noreply.github.com` on all four hosts (the
 legacy flake's commit identity).

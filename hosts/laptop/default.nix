@@ -32,7 +32,8 @@
     };
 
     # matugen palette from the running wallpaper + waypaper picker
-    # (SUPER+SHIFT+W); GNOME owns the wallpaper, theming extracts the palette
+    # (SUPER+SHIFT+W); GNOME owns the desktop wallpaper, theming seeds its
+    # palette from the shipped default (hyprpaper stays off without Hyprland)
     home.theming.enable = true;
     home.theming.wallpapers = [
       ./wallpapers/dusk.png
@@ -40,6 +41,7 @@
       ./wallpapers/moss.png
       ./wallpapers/ember.png
     ];
+    home.hyprland.wallpaper = ./wallpapers/dusk.png;
 
     # features — host matrix: PLAN.md §1.7
     boot.enable = true;

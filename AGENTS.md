@@ -92,8 +92,9 @@ AGENTS.md README.md    this file / project overview
 - Keep it simple: prefer the smallest change that solves the problem — the simplest working
   solution over a clever or speculative one. Don't add options, abstractions, or features nobody
   asked for.
-- Format with `nix fmt` (RFC 101 style via `nixfmt-rfc-style`): 2-space indent, arguments stay on
-  one line when they fit, final newline. Don't hand-format against nixfmt's choices.
+- Format with `nix fmt` (RFC 101 style via the `nixfmt-tree` formatter): 2-space indent,
+  arguments stay on one line when they fit, final newline. Don't hand-format against nixfmt's
+  choices.
 - Prefer `lib.mkEnableOption` / `lib.mkIf` / `lib.mkOption` over raw attrsets.
 - One feature per file; the file is named after the feature (`ssh.nix`, `gaming.nix`). A feature
   that outgrows one file becomes a folder of sibling `.nix` files (`modules/home/desktop/hyprland/`).
@@ -192,14 +193,15 @@ in the same commit.
 `hosts/installer` is a normal mkHost host — full Home Manager session for the profile's
 passwordless `nixos` user (`cfg.user.name` points at it; no locked `cat` user), booting
 into the repo's Hyprland desktop via greetd autologin (uwsm session). It imports the
-upstream installer profiles via absolute `pkgs.path` references and `disabledModules` drops
-upstream's `installer/cd-dvd/channel.nix` + `clone-config.nix` (channel-era mechanisms; the
-live env is flake-aware via the repo's own nix.nix). The flake's own source (`self` via
-mkHost specialArgs) is copied into the live session at `~/github/nixos` by an activation
-script, enabling offline `nixos-install --flake` from the CD. It has no `hardware-configuration.nix`
-and `cfg.boot` stays off — the `iso` image variant owns its own bootloader. Build on a Nix
-machine: `nixos-rebuild build-image --flake .#installer --image-variant iso` — CI only
-evaluates the ISO derivation (`config.system.build.images.iso`), never builds it.
+upstream installer profiles via absolute `inputs.nixpkgs` references and `disabledModules`
+drops upstream's `installer/cd-dvd/channel.nix` + `clone-config.nix` (channel-era mechanisms;
+the live env is flake-aware via the repo's own `modules/nixos/core/nix.nix`). The flake's own
+source (`self` via mkHost specialArgs) is copied into the live session at `~/github/nixos` by an
+activation script, enabling offline `nixos-install --flake` from the CD. It has no
+`hardware-configuration.nix` and `cfg.boot` stays off — the `iso` image variant owns its own
+bootloader. Build on a Nix machine:
+`nixos-rebuild build-image --flake .#installer --image-variant iso` — CI only evaluates the ISO
+derivation (`config.system.build.images.iso`), never builds it.
 
 ### Wire a secret
 

@@ -151,6 +151,9 @@ in
     options = [ "mode=0755" ];
   };
 
+  # 26.11 flips the default to false; the live env has no ZFS pools to import
+  boot.zfs.forceImportRoot = false;
+
   # memory headroom for the live session
   zramSwap = {
     enable = true;

@@ -35,7 +35,7 @@ recursively by `lib/importNixFiles.nix` — creating the file activates it; no i
    ```
 
    Sub-options sit under the same path (`cfg.<feature>.port`, `cfg.<feature>.libraries`) via
-   `lib.mkOption`. Real examples: `modules/nixos/desktop/audio.nix` (minimal),
+   `lib.mkOption`. Real examples: `modules/nixos/desktop/pipewire.nix` (minimal),
    `modules/nixos/network/ssh.nix` (sub-options).
 
 3. **Verify every option name against pinned nixpkgs 26.05** — not against latest docs. Use

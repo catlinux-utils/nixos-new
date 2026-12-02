@@ -180,8 +180,9 @@
       default = null;
       description = ''
         Install-time default wallpaper — seeds ~/.local/state/theming/current
-        exactly once (the state copy is authoritative afterwards). Also gates
-        hyprpaper; null disables it. Requires theming.enable for the seed.
+        exactly once (the state copy is authoritative afterwards). On Hyprland
+        it also gates hyprpaper; null disables it. Requires theming.enable for
+        the seed.
       '';
     };
   };

@@ -47,16 +47,16 @@ Implemented — the checkout is the spec. The phase stays open until machine val
 
 Inputs: `nixpkgs` (nixos-26.05), `nixpkgs-unstable` (nixos-unstable), `home-manager`
 (release-26.05) — and later additions `nixos-wsl`, `sops-nix`, `plasma-manager`,
-`nixos-hardware`, `disko`, `lanzaboote` — all following nixpkgs (lanzaboote deliberately not: it
+`nixos-hardware`, `lanzaboote` — all following nixpkgs (lanzaboote deliberately not: it
 carries its own nixpkgs to build `lzbt`). Outputs declare one `mkHost` call per host, the
-unstable overlay, the `nixfmt-rfc-style` formatter and a dev shell; `inputs@` is bound whole so
+unstable overlay, the `nixfmt-tree` formatter and a dev shell; `inputs@` is bound whole so
 modules reach every input through `specialArgs.inputs`.
 
 ### 1.2 Folder scheme
 
 The checkout is the live tree; [AGENTS.md](AGENTS.md)'s repo map is the authoritative overview.
 In short: `lib/` (mkHost + auto-importer), `overlays/unstable.nix`, `hosts/<name>/` (default.nix +
-hardware-configuration.nix + disko.nix), `modules/nixos/` and `modules/home/` (auto-imported
+hardware-configuration.nix), `modules/nixos/` and `modules/home/` (auto-imported
 feature modules grouped into category folders — `core/`, `boot/`, `desktop/`, `devices/`,
 `network/`, `security/`, `gaming/`, `services/`, `maintenance/` on the system side; `apps/`,
 `cli/`, `desktop/`, `keys/`, `theming/` on the home side; reorganized 2026-10-30, the checkout is
@@ -170,7 +170,7 @@ forced:
       2026-11-03 on the desktop host (Lix 2.95.4), all five hosts clean; the run also proved the
       2026-10-30 category-folder reorganization and surfaced 8 eval/warning-level issues, all
       fixed in the same change (see the Phase 1.10 run notes)
-- [x] `nix fmt` clean (RFC 101 via nixfmt-rfc-style, idempotent on re-run)
+- [x] `nix fmt` clean (RFC 101 via nixfmt-tree, idempotent on re-run)
 - [x] README host table, PLAN checkboxes, TODO updated
 
 ---
@@ -291,7 +291,7 @@ the ports below. All items landed; option names were audited against the pinned 
 
 Small — edits to existing modules:
 
-- [x] **DoT DNS (systemd-resolved)** — new `modules/nixos/resolved.nix`
+- [x] **DoT DNS (systemd-resolved)** — new `modules/nixos/network/resolved.nix`
       (`cfg.networking.resolved.enable`): DNS-over-TLS with Cloudflare upstreams, LLMNR/mDNS off,
       DNSSEC off. Enabled on desktop, laptop, server — never wsl (Windows owns DNS there).
 - [x] **Bluetooth QoL** — `bluetooth.nix`: `settings.General.Experimental` (battery %) +
@@ -311,10 +311,10 @@ Small — edits to existing modules:
 
 Medium — new modules/options:
 
-- [x] **VS Code declarative config** — `modules/home/vscode.nix`: argv.json, user settings
+- [x] **VS Code declarative config** — `modules/home/apps/vscode.nix`: argv.json, user settings
       (JetBrainsMono font stack) and the extension set — carried entirely by
       `pkgs.vscode-extensions`, no extra flake input. Backed by gnome-keyring (below).
-- [x] **Ollama** — `modules/nixos/ollama.nix`: `cfg.ollama.enable` + `cfg.ollama.rocmGfx` (ROCm
+- [x] **Ollama** — `modules/nixos/services/ollama.nix`: `cfg.ollama.enable` + `cfg.ollama.rocmGfx` (ROCm
       build + gfx override when set). Desktop enables with `rocmGfx = "10.3.0"`. Initrd
       `amdgpu` stays with Phase 2 GPU wiring.
 - [x] **Podman option** — `virtualisation.nix`: rootless podman with `dockerCompat` +
@@ -322,9 +322,9 @@ Medium — new modules/options:
       Server stays on docker until a flip is wanted.
 - [x] **gnome-keyring** — system-side in `desktop/hyprland.nix` (+ PAM login unlock); backs the
       VS Code `gnome-libsecret` password store. GNOME sessions ship their own.
-- [x] **Desktop apps** — `modules/home/desktop-apps.nix`: nemo-with-extensions, gparted, pinta.
+- [x] **Desktop apps** — `modules/home/apps/desktop-apps.nix`: nemo-with-extensions, gparted, pinta.
 - [x] **Gaming apps** — `modules/home/gaming.nix`: prismlauncher, protonup-qt.
-- [x] **KDE Connect** — `modules/nixos/kdeconnect.nix` (firewall 1714–1764 TCP+UDP) + HM daemon on
+- [x] **KDE Connect** — `modules/nixos/devices/kdeconnect.nix` (firewall 1714–1764 TCP+UDP) + HM daemon on
       the same switch. Enabled on desktop, laptop.
 - [x] **Boot extras** — `boot.nix`: `cfg.boot.zenKernel.enable`, `cfg.boot.plymouth.enable` +
       theme. Desktop runs zen + plymouth; laptop plymouth only. memtest86+ (systemd-boot option)
@@ -355,7 +355,7 @@ Medium — new modules/options:
       unrecoverable (user action; blocks the next two)
 - [x] `.sops.yaml` creation rules (placeholder recipient until the master key exists);
       `secrets/*.yaml` committed **encrypted only** (gitignore allows them, nothing else)
-- [x] `modules/nixos/secrets.nix` behind `cfg.secrets.enable` — no host enables it until secrets
+- [x] `modules/nixos/security/secrets.nix` behind `cfg.secrets.enable` — no host enables it until secrets
       exist
 - [x] Add "wire a secret" recipe to AGENTS.md, including the **store-leak rule**: never
       interpolate a decrypted value into a config — anything that lands in the Nix store is
@@ -364,10 +364,10 @@ Medium — new modules/options:
 
 ## Phase 4 — Per-DE home configs `[ ]`
 
-- [x] GNOME: dconf-based HM config (`modules/home/gnome.nix`) gated on the DE switch — minimal
+- [x] GNOME: dconf-based HM config (`modules/home/desktop/gnome.nix`) gated on the DE switch — minimal
       sane defaults; extend with more `dconf.settings` entries as preferences emerge
 - [x] Plasma: [plasma-manager](https://github.com/nix-community/plasma-manager) (trunk) wired
-      dormant (`modules/home/plasma.nix`); `overrideConfig` left unset (default false) so
+      dormant (`modules/home/desktop/plasma.nix`); `overrideConfig` left unset (default false) so
       user-made KDE settings outside plasma-manager survive. No host enables Plasma yet
 - [x] Hyprland: full session shipped in `modules/home/hyprland/` — uwsm activation, vendored
       `hyprland.lua`, rofi launcher, quickshell bar, hypridle + hyprlock (PAM-backed), mako,
@@ -391,9 +391,9 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
 - [x] `tmux.nix` — opt-in (default false); ssh-serving hosts flip it (server does)
 - [x] `mpv.nix` — desktop video player
 - [x] `password-store.nix` — `programs.password-store` (pairs with gpg.nix)
-- [x] OBS — opt-in: `modules/home/obs.nix` behind `cfg.home.obs.enable` (default off; needs a
+- [x] OBS — opt-in: `modules/home/apps/obs.nix` behind `cfg.home.obs.enable` (default off; needs a
       desktop session)
-- [x] HM-side syncthing tray — `modules/home/syncthing-tray.nix` on `cfg.syncthing.enable` +
+- [x] HM-side syncthing tray — `modules/home/apps/syncthing-tray.nix` on `cfg.syncthing.enable` +
       `cfg.desktop.enable` (quickshell hosts the StatusNotifier icon on hyprland)
 - [x] `theming.nix` (rides `cfg.desktop.enable`): HM `dconf.enable` (without it every
       `dconf.settings` is silently dropped), dark gtk + qt. GTK3 apps (nemo etc.) get
@@ -442,13 +442,13 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       2026-11-04: dropped for the live env — the greeter dragged the whole GNOME/ibus/speech
       stack, ~0.7-1G of closure) with the
       full HM session for the profile's passwordless `nixos` user. Imports upstream installer profiles
-      via absolute `pkgs.path` references; `disabledModules` drops the channel-era mechanisms
-      (the live env is flake-aware via the repo's own nix.nix); no `hardware-configuration.nix`;
+      via absolute `inputs.nixpkgs` references; `disabledModules` drops the channel-era mechanisms
+      (the live env is flake-aware via the repo's own `modules/nixos/core/nix.nix`); no `hardware-configuration.nix`;
       `cfg.boot` stays off (the iso variant owns the loader). Build on a Nix machine:
       `nixos-rebuild build-image --flake .#installer --image-variant iso` (bare `build-image`
       lists variants; artifact also at `config.system.build.images.iso`, which is all CI
-      evaluates). Variants: `iso` (live media) vs `iso-installer` (installer profiles +
-      `enableAllHardware`); `isoImage.isoName` was renamed → `image.baseName`/`image.fileName`
+      evaluates). Single `iso` variant (live media; the installer profiles are
+      imported unconditionally); `isoImage.isoName` was renamed → `image.baseName`/`image.fileName`
       in 25.05. First real build (2026-11-03, Lix 2.95.4, nixos-rebuild build-image):
       exit 0 — 3.9 GB hybrid ISO (BIOS MBR via isohdpfx.bin + EFI El Torito),
       `services.displayManager.sessionData.autologinSession` = `hyprland-uwsm` (GDM
@@ -503,7 +503,7 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       the stale disko node prunes out of flake.lock on the next full `nix flake update`.
 - [ ] TPM2-backed LUKS auto-unlock (`systemd-cryptenroll`, PCR-bound — meaningful sealing wants
       Secure Boot via lanzaboote) — 2026-10-28: groundwork landed (`secure-boot.nix`
-      measuredBoot = systemd-pcrlock PCR policy); disko layouts include LUKS label `cryptroot`
+      measuredBoot = systemd-pcrlock PCR policy); the disk scripts label the LUKS container `cryptroot`
       for autoCryptenroll; per-host `keyFile` + `cfg.boot.secureBoot.measuredBoot.autoCryptenroll`
       stays open
 - [x] Scheduled auto-updates (module dormant, 2026-10-28) — `cfg.updates.auto.{enable, dates,

@@ -48,7 +48,6 @@ lib.nixosSystem {
           # git wiring of the delivered working copy (origin + tracking) lives
           # in scripts/nixos-copy-repo — keep it there unless a second
           # delivery path appears.
-
         };
       }
     )

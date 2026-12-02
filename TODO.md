@@ -30,10 +30,10 @@ Scoped in [PLAN §2.2](PLAN.md); implement after doc sign-off — small items fi
 ## Backlog
 
 - [ ] Installer ISO — built for real (2026-11-03: `nixos-rebuild build-image --flake
-      .#installer --image-variant iso` exit 0; 3.9 GB hybrid ISO, BIOS+UEFI bootable,
-      autologin resolves to the `hyprland-uwsm` session; boot-tested in a VM through several
-      fix rounds — uwsm autodetect session, hyprpaper 0.8 conf, fidelity palette). Remaining:
-      write the .iso to USB and do one real install from it
+      .#installer --image-variant iso` exit 0; 3.9 GB ISO, UEFI-bootable — the 2026-11-04
+      slimming pass dropped BIOS/GRUB; autologin resolves to the `hyprland-uwsm` session;
+      boot-tested in a VM through several fix rounds — uwsm autodetect session, hyprpaper 0.8
+      conf, fidelity palette). Remaining: write the .iso to USB and do one real install from it
 - [ ] Phase 6 dormant modules — enable per host when relevant: `cfg.updates.auto.*` (manual nh
       vs auto trade-off), `cfg.attic.*` (server; waits on the sops key + a secret).
       `cfg.boot.secureBoot.*` is live everywhere but wsl (2026-11-04) — first real boot per host

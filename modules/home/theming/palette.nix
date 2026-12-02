@@ -164,9 +164,10 @@ in
         };
 
         # the bar reads the generated palette; quickshell.service only exists
-        # on hyprland (quickshell.nix)
-        systemd.user.services.quickshell.Unit.After = lib.mkIf osConfig.cfg.desktop.hyprland.enable [
-          "matugen-palette.service"
-        ];
+        # on hyprland (quickshell.nix) — gate the whole unit so GNOME hosts
+        # don't get an empty quickshell.service
+        systemd.user.services.quickshell = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
+          Unit.After = [ "matugen-palette.service" ];
+        };
       };
 }

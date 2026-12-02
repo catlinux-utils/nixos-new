@@ -50,7 +50,7 @@ Run this after writing or editing any `.nix` file, before handing off:
 | Purpose | Command |
 |---|---|
 | evaluate everything | `nix flake check` |
-| formatting | `nix fmt` |
+| formatting | `nix fmt` (write) · `nix fmt -- --ci` (check) |
 | smoke-test the full stack in QEMU | `nixos-rebuild build-vm --flake .#desktop` |
 | per-host rollout | `nh os switch --dry` → `nh os test` → `nh os switch` |
 
