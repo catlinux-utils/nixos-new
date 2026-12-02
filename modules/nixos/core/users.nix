@@ -13,7 +13,7 @@
     };
     fullName = lib.mkOption {
       type = lib.types.str;
-      default = "ThePolishcat";
+      default = "cat";
       description = "Full name (GECOS) of the main user.";
     };
     initialPassword = lib.mkOption {

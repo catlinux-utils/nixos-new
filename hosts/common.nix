@@ -9,7 +9,7 @@
 }:
 {
   cfg.home.git = {
-    name = lib.mkDefault "ThePolishcat";
+    name = lib.mkDefault "cat";
     email = lib.mkDefault "88453875+PolskiKocurek@users.noreply.github.com";
   };
 }

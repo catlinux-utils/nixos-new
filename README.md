@@ -1,6 +1,6 @@
 # nixos-new
 
-ThePolishcat's NixOS configuration flake. A single flake manages several machines
+cat's NixOS configuration flake. A single flake manages several machines
 (`desktop`, `desktop-lite`, `laptop`, `server`, `wsl`) plus a live installer ISO. Home Manager is
 wired in as a NixOS module, rebuilds go through `nh`, and the Nix implementation is
 Lix on nixpkgs **26.05**, with unstable available as `pkgs.unstable.<pkg>`.

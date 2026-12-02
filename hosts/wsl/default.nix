@@ -22,7 +22,7 @@
     # commit identity fall back to the core option defaults + hosts/common.nix
     user = {
       name = "cat";
-      fullName = "ThePolishcat";
+      fullName = "cat";
     };
     repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
 
