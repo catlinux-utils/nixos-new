@@ -98,9 +98,12 @@ bridge: `config = lib.mkIf osConfig.cfg.desktop.hyprland.enable { ... }`.
 
 ### 1.7 `hosts/`
 
-`hosts/<name>/default.nix` is self-contained: one `cfg = { ... }` tree, sectioned identity
-(`user`), locale, git identity (`home.git`), feature switches, and `cfg.nh.flakeDir` pointing at
-the real repo path on that machine. Hostname is set by `mkHost`.
+`hosts/<name>/default.nix` is the machine profile: hardware imports, host-specific overrides and
+feature switches in one `cfg = { ... }` tree. Locale and git commit identity fall back to the core
+option defaults + `hosts/common.nix`; `cfg.user.name` and `cfg.repo.remote` stay explicit because
+`scripts/nixos-copy-repo` parses them. A variant of an existing machine is an override module
+rather than a second directory (`hosts/desktop-lite.nix` + `extraModules`). Hostname is set by
+`mkHost`.
 
 `hosts/<name>/hardware-configuration.nix` — placeholders until Phase 2 swaps in real
 `nixos-generate-config` output per host.
@@ -108,7 +111,7 @@ the real repo path on that machine. Hostname is set by `mkHost`.
 | Host | Role | Session |
 |---|---|---|
 | `desktop` | workstation | Hyprland |
-| `desktop-lite` | slim profile for the same machine as `desktop` (no gaming, ollama, printing, kdeconnect, geolocation, tailscale) | Hyprland |
+| `desktop-lite` | `desktop` + `hosts/desktop-lite.nix` override: no gaming, ollama, printing, kdeconnect, geolocation, tailscale | Hyprland |
 | `laptop` | portable | GNOME |
 | `server` | headless | none |
 | `wsl` | dev host (Phase 1.5) | WSLg |
@@ -251,7 +254,7 @@ remotely.
 
 ### 2.1 Standard-defaults modules (all hosts) `[ ]`
 
-Drop-in §1.5-pattern modules; enable per host in `hosts/<name>/default.nix`. All landed (options
+Drop-in §1.5-pattern modules; enable per host in the host file (or a variant override module). All landed (options
 and host wiring: [docs/OPTIONS.md](docs/OPTIONS.md)): `firmware.nix`, `storage.nix`,
 `bluetooth.nix`, `printing.nix`, `geolocation.nix`, `tailscale.nix`, `syncthing.nix`,
 `backup.nix` (dormant — credentials must be sops-decrypted files, Phase 3), the server trio
@@ -418,7 +421,7 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       `~/.local/state/theming/current` → hyprpaper restart (hyprctl/hyprpaper protocol
       mismatch on the 26.05 pin — no IPC switch) → matugen; the state copy is
       the source of truth (reboots restore the last pick). The default wallpaper
-      (`cfg.home.hyprland.wallpaper`) seeds the state file exactly once on first graphical login.
+      (`cfg.home.theming.wallpaper`) seeds the state file exactly once on first graphical login.
       Theme.qml and the rofi/hyprlock templates consume the palette with hardcoded fallbacks, so
       the vendored-verbatim convention survives; the vendored rasi/hyprlock fonts were swapped
       MesloLGS → JetBrainsMono
@@ -499,14 +502,14 @@ DE-independent home modules (each follows the §1.6 shape; all landed — option
       matched the script labels. Mounts now live in each host's generated
       `hardware-configuration.nix` (nixos-generate-config emits fileSystems + LUKS initrd
       entries from the mounted layout); the Btrfs scrub/balance blocks from disko.nix moved to
-      `cfg.btrfsMaintenance.*` (`modules/nixos/maintenance/btrfs.nix`). The flake input is gone;
+      `cfg.storage.btrfs.*` (`modules/nixos/maintenance/btrfs.nix`). The flake input is gone;
       the stale disko node prunes out of flake.lock on the next full `nix flake update`.
 - [ ] TPM2-backed LUKS auto-unlock (`systemd-cryptenroll`, PCR-bound — meaningful sealing wants
       Secure Boot via lanzaboote) — 2026-10-28: groundwork landed (`secure-boot.nix`
       measuredBoot = systemd-pcrlock PCR policy); the disk scripts label the LUKS container `cryptroot`
       for autoCryptenroll; per-host `keyFile` + `cfg.boot.secureBoot.measuredBoot.autoCryptenroll`
       stays open
-- [x] Scheduled auto-updates (module dormant, 2026-10-28) — `cfg.updates.auto.{enable, dates,
+- [x] Scheduled auto-updates (module dormant, 2026-10-28) — `cfg.updates.{enable, dates,
       operation, allowReboot}` wraps upstream `system.autoUpgrade` flake-aware (flake =
       `cfg.nh.flakeDir`); the per-host enablement trade-off against the manual nh workflow stays
       open

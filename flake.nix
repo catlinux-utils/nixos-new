@@ -65,10 +65,13 @@
       nixosConfigurations = {
         desktop = mkHost { hostname = "desktop"; };
 
-        # Same machine as `desktop`, slim: full Hyprland workstation minus
-        # gaming/ollama/printing/kdeconnect/geolocation/tailscale —
-        # deploy with `nh os switch --flake .#desktop-lite`
-        desktop-lite = mkHost { hostname = "desktop-lite"; };
+        # Same machine as `desktop`, slim: desktop's config plus an override
+        # module that force-drops gaming/ollama/printing/kdeconnect/
+        # geolocation/tailscale — deploy with `nh os switch --flake .#desktop-lite`
+        desktop-lite = mkHost {
+          hostname = "desktop";
+          extraModules = [ ./hosts/desktop-lite.nix ];
+        };
 
         laptop = mkHost { hostname = "laptop"; };
         server = mkHost { hostname = "server"; };

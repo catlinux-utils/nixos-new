@@ -84,7 +84,7 @@ reboot
 
 ### One-time GitHub auth (per machine, via gh)
 
-The repo's remote is SSH (`cfg.git.remote`), but a fresh machine has no SSH
+The repo's remote is SSH (`cfg.repo.remote`), but a fresh machine has no SSH
 key GitHub knows — `git push`/`git clone` fail with `Permission denied
 (publickey)`. `gh` (ships with the git tooling) sets everything up in one
 interactive flow — no manual keygen, no GitHub settings page:
@@ -106,7 +106,7 @@ cd ~/github/nixos
 
 # The installer flow (or nixos-copy-repo) delivers the repo WITHOUT git
 # history — nixos-copy-repo turns it into a git repo with origin AND
-# main-tracking preconfigured (cfg.git.remote), so plain `git pull` and
+# main-tracking preconfigured (cfg.repo.remote), so plain `git pull` and
 # `git push` work right away.
 # One-time sync, keeping local changes (e.g. the generated
 # hardware-configuration.nix):
@@ -262,7 +262,7 @@ This writes/overwrites `hosts/desktop/hardware-configuration.nix` with the detec
 
 `sudo` is required: the tool probes every btrfs mount under `/mnt` with `btrfs subvolume show`, which needs root — without it the command dies with `Failed to retrieve subvolume info for /` (the `/` is actually `/mnt`; upstream [nixpkgs#417803](https://github.com/NixOS/nixpkgs/issues/417803)). The probe runs on every btrfs mount.
 
-**Commit it later, from the booted host** (the live session's repo copy is git-cleaned — no `.git` — so `git commit` can't run there). The generated file survives the install via `scripts/nixos-copy-repo`, which also turns the copy into a git repo with `origin` + tracking preconfigured (`cfg.git.remote`), so `git add hosts/<host>/hardware-configuration.nix && git commit && git push` just works (identity: `cfg.home.git`).
+**Commit it later, from the booted host** (the live session's repo copy is git-cleaned — no `.git` — so `git commit` can't run there). The generated file survives the install via `scripts/nixos-copy-repo`, which also turns the copy into a git repo with `origin` + tracking preconfigured (`cfg.repo.remote`), so `git add hosts/<host>/hardware-configuration.nix && git commit && git push` just works (identity: `cfg.home.git`).
 
 Repeat for each host (`laptop`, `server`). The `wsl` host doesn't need one — NixOS-WSL owns boot and the filesystem.
 

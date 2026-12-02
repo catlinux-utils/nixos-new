@@ -41,17 +41,17 @@ in
       initialPassword = null;
     };
 
-    # boots into the repo's Hyprland desktop (greetd autologin below); wallpapers from the desktop host
+    # boots into the repo's Hyprland desktop (greetd autologin below); wallpapers from the shared collection
     desktop.hyprland.enable = true;
     home = {
       theming.enable = true;
       theming.wallpapers = [
-        ../desktop/wallpapers/dusk.png
-        ../desktop/wallpapers/dawn.png
-        ../desktop/wallpapers/moss.png
-        ../desktop/wallpapers/ember.png
+        ../../wallpapers/dusk.png
+        ../../wallpapers/dawn.png
+        ../../wallpapers/moss.png
+        ../../wallpapers/ember.png
       ];
-      hyprland.wallpaper = ../desktop/wallpapers/dusk.png;
+      theming.wallpaper = ../../wallpapers/dusk.png;
 
       # no screen lock: the empty-password `nixos` user can't unlock hyprlock (no PAM nullok)
       hyprland.lock = false;
@@ -60,7 +60,7 @@ in
       vscode.enable = false;
       mpv.enable = false;
       pinta.enable = false;
-      ytDlp.enable = false;
+      yt-dlp.enable = false;
       prefetchTools.enable = false;
     };
 

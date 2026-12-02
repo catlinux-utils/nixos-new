@@ -13,7 +13,7 @@
 
     netdata.enable = lib.mkEnableOption "the Netdata real-time dashboard (port 19999)";
 
-    uptimeKuma.enable = lib.mkEnableOption "Uptime Kuma (localhost:3001, uptime checks + notifications)";
+    uptime-kuma.enable = lib.mkEnableOption "Uptime Kuma (localhost:3001, uptime checks + notifications)";
   };
 
   config = lib.mkMerge [
@@ -25,7 +25,7 @@
       services.netdata.enable = true;
     })
 
-    (lib.mkIf config.cfg.monitoring.uptimeKuma.enable {
+    (lib.mkIf config.cfg.monitoring.uptime-kuma.enable {
       services.uptime-kuma.enable = true;
     })
   ];

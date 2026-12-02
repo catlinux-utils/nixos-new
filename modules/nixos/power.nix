@@ -1,6 +1,6 @@
 # Power-management governors — pick at most one; the assertion below covers all
 # three (upstream only asserts power-profiles-daemon vs the other two, not
-# tlp-vs-auto-cpufreq). GNOME hosts mkDefault ppd on — flipping tlp/autoCpufreq
+# tlp-vs-auto-cpufreq). GNOME hosts mkDefault ppd on — flipping tlp/auto-cpufreq
 # there collides with that default; disable it or stay on ppd.
 {
   lib,
@@ -13,7 +13,7 @@
 
     tlp.enable = lib.mkEnableOption "TLP (battery-life tuned governor)";
 
-    autoCpufreq.enable = lib.mkEnableOption "auto-cpufreq (automatic governor)";
+    auto-cpufreq.enable = lib.mkEnableOption "auto-cpufreq (automatic governor)";
 
     thermald.enable = lib.mkEnableOption "thermald, the (Intel) temperature management daemon";
 
@@ -47,9 +47,9 @@
             lib.count lib.id [
               config.cfg.power.powerProfiles.enable
               config.cfg.power.tlp.enable
-              config.cfg.power.autoCpufreq.enable
+              config.cfg.power.auto-cpufreq.enable
             ] <= 1;
-          message = "cfg.power: powerProfiles, tlp and autoCpufreq are mutually exclusive — pick at most one governor";
+          message = "cfg.power: powerProfiles, tlp and auto-cpufreq are mutually exclusive — pick at most one governor";
         }
       ];
     }
@@ -62,7 +62,7 @@
       services.tlp.enable = true;
     })
 
-    (lib.mkIf config.cfg.power.autoCpufreq.enable {
+    (lib.mkIf config.cfg.power.auto-cpufreq.enable {
       services.auto-cpufreq.enable = true;
     })
 

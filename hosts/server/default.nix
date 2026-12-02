@@ -5,28 +5,15 @@
   ];
 
   cfg = {
-    btrfsMaintenance.enable = true;
+    storage.btrfs.enable = true;
 
-    # identity
+    # identity — script-parsed (scripts/nixos-copy-repo); fullName/locale/git
+    # commit identity fall back to the core option defaults + hosts/common.nix
     user = {
       name = "cat";
       fullName = "ThePolishcat";
     };
-
-    # locale
-    locale = {
-      timeZone = "Europe/Warsaw";
-      defaultLocale = "en_US.UTF-8";
-      keyboard = "pl";
-    };
-
-    # git identity
-    git.remote = "git@github.com:catlinux-utils/nixos-new.git";
-
-    home.git = {
-      name = "ThePolishcat";
-      email = "88453875+PolskiKocurek@users.noreply.github.com";
-    };
+    repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
 
     # features — headless: no desktop, no audio/graphics/NM; compat is nix-ld
     # only (vscode-server)
@@ -51,7 +38,7 @@
     hardening.enable = true;
     fail2ban.enable = true;
     # monitoring is opt-in per service (Tailscale/localhost reach):
-    # cfg.monitoring.nodeExporter/.netdata/.uptimeKuma.enable
+    # cfg.monitoring.nodeExporter/.netdata/.uptime-kuma.enable
   };
 
   # first-install marker — do NOT bump together with the nixpkgs pin

@@ -273,7 +273,7 @@
         p7zip
         nix-tree
       ]
-      ++ lib.optionals osConfig.cfg.home.ytDlp.enable [ yt-dlp ]
+      ++ lib.optionals osConfig.cfg.home.yt-dlp.enable [ yt-dlp ]
       ++ lib.optionals osConfig.cfg.home.prefetchTools.enable [
         nix-prefetch-git
         nix-prefetch-github

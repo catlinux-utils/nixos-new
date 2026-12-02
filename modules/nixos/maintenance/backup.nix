@@ -5,8 +5,6 @@
 }:
 {
   options.cfg.backup = {
-    enable = lib.mkEnableOption "automated backup jobs (restic/borg passthrough)";
-
     restic.jobs = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
       default = { };
@@ -32,9 +30,10 @@
     };
   };
 
-  config = lib.mkIf config.cfg.backup.enable {
-    # service wiring, timers, assertions are upstream's; no host enables this
-    # until the Phase 3 master age key exists (credentials are sops-encrypted)
+  config = {
+    # service wiring, timers, assertions are upstream's; empty job sets produce
+    # no units, so a host opts in simply by defining jobs (credentials must be
+    # sops-encrypted files)
     services.restic.backups = config.cfg.backup.restic.jobs;
 
     services.borgbackup.jobs = config.cfg.backup.borg.jobs;

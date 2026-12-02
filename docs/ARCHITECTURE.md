@@ -26,11 +26,14 @@ flake.nix
   ├─ overlays/unstable.nix ──────► pkgs.unstable.<pkg> available in every module
   │
   ├─ lib/mkHost.nix ──► nixosConfigurations.<host>
+        ├─ hosts/common.nix        fleet git commit identity defaults (mkDefault)
         ├─ modules/nixos/          system feature modules (cfg.* options)
-        ├─ hosts/<host>/           hardware-configuration.nix + per-host switches
+        ├─ hosts/<host>/           machine profile + hardware-configuration.nix
         └─ home-manager.nixosModules.home-manager
               └─ modules/home/     user feature modules
                     └─ read system switches via osConfig.cfg.*
+
+  ├─ wallpapers/ ──► shared wallpaper collection (desktop, laptop, installer)
 
   ├─ hosts/installer ──► nixosConfigurations.installer — the live ISO: a mkHost
         host (Home Manager session for the profile's passwordless `nixos` user)
@@ -55,8 +58,10 @@ See PLAN.md §1.2 for the tree — a Phase 1 baseline; later phases grew it, so 
 as the live reference. The load-bearing parts:
 
 - **`lib/mkHost.nix`** — the only place host assembly happens. One host = one directory under
-  `hosts/` + one line in `flake.nix`. It sets `networking.hostName`, applies the unstable overlay,
-  imports `modules/nixos/` and `hosts/<name>/`, and wires `home-manager.nixosModules.home-manager`
+  `hosts/` + one line in `flake.nix`; a profile variant reuses a machine's directory and passes an
+  override module via `extraModules` (`desktop-lite`). It sets `networking.hostName`, applies the
+  unstable overlay, imports `hosts/common.nix`, `modules/nixos/` and `hosts/<name>/`, and wires
+  `home-manager.nixosModules.home-manager`
   to the user named by `config.cfg.user.name` (with `home.username`/`home.homeDirectory` pinned to
   that user). Unmanaged files that HM takes over are backed up
   (`home-manager.backupFileExtension = "backup"`) instead of failing activation.
@@ -70,21 +75,27 @@ as the live reference. The load-bearing parts:
   namespace. Standalone features (`compat.nix`, `power.nix`, `sandbox.nix`,
   `modules/nixos/home-options.nix`, `modules/home/{gaming,home-tools,xdg}.nix`) stay at the tree
   root.
-- **`hosts/<name>/default.nix`** — the self-contained host entry: one `cfg = { ... }` tree,
-  sectioned identity (`user`), locale, git identity (`home.git`), then feature
-  switches; plus the per-host nixos-hardware import (Phase 2). No implementation logic. The
+- **`hosts/common.nix`** — fleet-wide git commit identity defaults (`mkDefault`, so a host can
+  override). User/locale defaults stay in the core modules' `cfg.user.*`/`cfg.locale.*` options;
+  `cfg.user.name`/`cfg.repo.remote` stay in each host file because `scripts/nixos-copy-repo` parses
+  them without evaluating the flake.
+- **`hosts/<name>/default.nix`** — the machine profile: hardware imports, host-specific overrides
+  and feature switches in one `cfg = { ... }` tree. No implementation logic. The
   `wsl` host is the platform exception: it imports `nixosModules.wsl` via `specialArgs.inputs`
   and has no `hardware-configuration.nix` — NixOS-WSL owns boot and the filesystem.
+- **`hosts/desktop-lite.nix`** — a variant override module for `desktop` (same machine, same
+  hardware config) that force-disables gaming/ollama/printing/kdeconnect/geolocation/tailscale and
+  re-sets `networking.hostName`; registered with `mkHost { hostname = "desktop"; extraModules = [ … ]; }`.
 - **`hosts/<name>/hardware-configuration.nix`** — per-machine, generated at install time
   (`nixos-generate-config --show-hardware-config` against the mounted layout): initrd/kernel
   modules plus the `fileSystems` and LUKS initrd entries. Device paths come out
   machine-independent (`/dev/mapper/cryptroot`, disk UUIDs). Desktop/laptop: single
   `cryptroot`; server: `cryptroot` + `cryptdata` for `/var/lib` (docker, syncthing,
-  backups). Btrfs scrub/balance is the shared `cfg.btrfsMaintenance.*` switch. TPM2-LUKS
+  backups). Btrfs scrub/balance is the shared `cfg.storage.btrfs.*` switch. TPM2-LUKS
   autoCryptenroll rides `cfg.boot.secureBoot`.
 - **`hosts/installer/default.nix`** — the installer ISO: a normal mkHost host (full Home
-  Manager session, greetd autologin into the uwsm Hyprland desktop, theming riding the desktop
-  host's wallpaper set) that has no hardware-configuration.nix and builds as an IMAGE. It
+  Manager session, greetd autologin into the uwsm Hyprland desktop, theming riding the shared
+  `wallpapers/` set) that has no hardware-configuration.nix and builds as an IMAGE. It
   imports upstream `profiles/base.nix` + `profiles/installation-device.nix` via absolute
   `inputs.nixpkgs` references and `disabledModules` drops upstream's `channel.nix`/`clone-config.nix`
   (channel-era mechanisms at odds with flake installs). `cfg.user.name` points at the
@@ -137,7 +148,7 @@ as the live reference. The load-bearing parts:
   the copy on every pick and then restarts `hyprpaper.service` — the pinned pair (hyprctl 0.55 +
   hyprpaper 0.8) is protocol-incompatible, so IPC switching can't work — and re-renders the
   palette; a login oneshot seeds it from the host's install-time default
-  (`cfg.home.hyprland.wallpaper`, a member of the shipped `hosts/<host>/wallpapers/` set
+  (`cfg.home.theming.wallpaper`, a member of the shared `wallpapers/` set
   installed to `~/Pictures/Wallpapers/` for the waypaper GUI) exactly once. `Theme.qml` reads
   the palette JSON at runtime with the hand-tuned colors as fallbacks, so the vendored assets
   stay copyable and generated files never overlap HM-managed paths.

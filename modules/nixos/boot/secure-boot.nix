@@ -32,6 +32,10 @@
   };
 
   config = lib.mkIf config.cfg.boot.secureBoot.enable {
+    # lanzaboote only replaces the loader; the ESP/initrd/zram base still comes
+    # from cfg.boot.enable (a host may still force it off explicitly)
+    cfg.boot.enable = lib.mkDefault true;
+
     # lanzaboote replaces systemd-boot with its signed variant (boot.loader.external)
     boot.loader.systemd-boot.enable = lib.mkForce false;
     # their recommended pair — enrollment itself happens at boot via loader.conf

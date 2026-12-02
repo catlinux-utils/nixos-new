@@ -25,7 +25,7 @@ in
       (
         osConfig.cfg.desktop.enable
         && osConfig.cfg.home.theming.enable
-        && osConfig.cfg.home.hyprland.wallpaper != null
+        && osConfig.cfg.home.theming.wallpaper != null
       )
       {
         home.packages = [
@@ -154,7 +154,7 @@ in
               mkdir -p ${stateDir} ${cacheDir} ${homeDir}/.config/Kvantum/matugen
               # install -m, not cp: cp would reproduce the store path's
               # r--r--r-- mode, making every later wallswitch cp fail
-              [ -f ${current} ] || install -m 600 ${osConfig.cfg.home.hyprland.wallpaper} ${current}
+              [ -f ${current} ] || install -m 600 ${osConfig.cfg.home.theming.wallpaper} ${current}
               # --prefer: matugen 4.x asks interactively when an image yields
               # several dominant colors — no TTY here, it would die
               exec ${pkgs.unstable.matugen}/bin/matugen image ${current} ${matugenFlags}

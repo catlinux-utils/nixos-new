@@ -12,8 +12,11 @@
     };
     defaultLocale = lib.mkOption {
       type = lib.types.str;
-      default = "en_US.UTF-8";
-      description = "Default system locale.";
+      default = "pl_PL.UTF-8";
+      description = ''
+        Default system locale — sets LANG and every LC_* category (UI language
+        of localized apps, number/date/currency formatting, collation).
+      '';
     };
     keyboard = lib.mkOption {
       type = lib.types.str;

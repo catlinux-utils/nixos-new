@@ -5,10 +5,10 @@
   ...
 }:
 {
-  options.cfg.btrfsMaintenance = {
+  options.cfg.storage.btrfs = {
     enable = lib.mkEnableOption ''
       Btrfs maintenance: weekly scrub + monthly balance. For Btrfs hosts; hosts
-      pick the aggressiveness via cfg.btrfsMaintenance.light (laptop).
+      pick the aggressiveness via cfg.storage.btrfs.light (laptop).
     '';
 
     light = lib.mkOption {
@@ -16,7 +16,7 @@
       default = false;
       description = ''
         Lighter schedule for battery/portable machines: monthly scrub, no
-        balance timer. Only applies when cfg.btrfsMaintenance.enable is set.
+        balance timer. Only applies when cfg.storage.btrfs.enable is set.
       '';
     };
   };
@@ -26,23 +26,23 @@
   config =
     lib.mkIf
       (
-        config.cfg.btrfsMaintenance.enable
+        config.cfg.storage.btrfs.enable
         && lib.any (fs: fs.fsType or "" == "btrfs") (builtins.attrValues config.fileSystems)
       )
       {
         services.btrfs.autoScrub = {
           enable = true;
-          interval = if config.cfg.btrfsMaintenance.light then "monthly" else "weekly";
+          interval = if config.cfg.storage.btrfs.light then "monthly" else "weekly";
         };
 
-        systemd.timers.btrfs-balance = lib.mkIf (!config.cfg.btrfsMaintenance.light) {
+        systemd.timers.btrfs-balance = lib.mkIf (!config.cfg.storage.btrfs.light) {
           wantedBy = [ "timers.target" ];
           timerConfig = {
             OnCalendar = "monthly";
             Persistent = true;
           };
         };
-        systemd.services.btrfs-balance = lib.mkIf (!config.cfg.btrfsMaintenance.light) {
+        systemd.services.btrfs-balance = lib.mkIf (!config.cfg.storage.btrfs.light) {
           wantedBy = [ "btrfs-balance.timer" ];
           # btrfs-progs isn't pulled in by anything else (autoScrub uses an
           # absolute store path) — without this the unit fails with

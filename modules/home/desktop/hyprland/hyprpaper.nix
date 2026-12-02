@@ -15,7 +15,7 @@ in
       (
         osConfig.cfg.desktop.hyprland.enable
         && osConfig.cfg.home.theming.enable
-        && osConfig.cfg.home.hyprland.wallpaper != null
+        && osConfig.cfg.home.theming.wallpaper != null
       )
       {
         services.hyprpaper.enable = true;

@@ -6,14 +6,15 @@ wired in as a NixOS module, rebuilds go through `nh`, and the Nix implementation
 Lix on nixpkgs **26.05**, with unstable available as `pkgs.unstable.<pkg>`.
 
 All features are toggleable modules under the `cfg.*` option namespace: hosts flip
-switches in `hosts/<name>/default.nix`, modules stay machine-agnostic.
+switches in `hosts/<name>/default.nix` (or a small override module for a variant, e.g.
+`hosts/desktop-lite.nix`), modules stay machine-agnostic.
 
 ## Hosts
 
 | Host           | Role                                                                                                               | Session             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------- |
 | `desktop`      | workstation                                                                                                        | Hyprland            |
-| `desktop-lite` | slim profile for the same machine as `desktop` — no gaming, ollama, printing, kdeconnect, geolocation or tailscale | Hyprland            |
+| `desktop-lite` | `desktop` + `hosts/desktop-lite.nix` override — no gaming, ollama, printing, kdeconnect, geolocation or tailscale | Hyprland            |
 | `laptop`       | portable                                                                                                           | GNOME               |
 | `server`       | headless                                                                                                           | none (SSH + Docker) |
 | `wsl`          | NixOS-WSL dev host                                                                                                 | none                |

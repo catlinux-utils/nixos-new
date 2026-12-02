@@ -13,40 +13,27 @@
   ];
 
   cfg = {
-    btrfsMaintenance.enable = true;
+    storage.btrfs.enable = true;
 
-    # identity
+    # identity — script-parsed (scripts/nixos-copy-repo); fullName/locale/git
+    # commit identity fall back to the core option defaults + hosts/common.nix
     user = {
       name = "cat";
       fullName = "ThePolishcat";
     };
-
-    # locale
-    locale = {
-      timeZone = "Europe/Warsaw";
-      defaultLocale = "en_US.UTF-8";
-      keyboard = "pl";
-    };
-
-    # git identity
-    git.remote = "git@github.com:catlinux-utils/nixos-new.git";
-
-    home.git = {
-      name = "ThePolishcat";
-      email = "88453875+PolskiKocurek@users.noreply.github.com";
-    };
+    repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
 
     # matugen palette from the running wallpaper + waypaper picker
     # (SUPER+SHIFT+W); `wallpaper` is the install-time default — seeds
     # ~/.local/state/theming/current exactly once, never re-applied after
     home.theming.enable = true;
     home.theming.wallpapers = [
-      ./wallpapers/dusk.png
-      ./wallpapers/dawn.png
-      ./wallpapers/moss.png
-      ./wallpapers/ember.png
+      ../../wallpapers/dusk.png
+      ../../wallpapers/dawn.png
+      ../../wallpapers/moss.png
+      ../../wallpapers/ember.png
     ];
-    home.hyprland.wallpaper = ./wallpapers/dusk.png;
+    home.theming.wallpaper = ../../wallpapers/dusk.png;
 
     # features — host matrix: PLAN.md §1.7
     boot.enable = true;

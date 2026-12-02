@@ -9,7 +9,7 @@ let
   # the palette-rendered config only exists when a wallpaper seeds the theming
   # pipeline; mako exits when an explicit -c path is missing, so without a
   # wallpaper the packaged unit (built-in defaults) is the right one
-  themed = osConfig.cfg.home.theming.enable && osConfig.cfg.home.hyprland.wallpaper != null;
+  themed = osConfig.cfg.home.theming.enable && osConfig.cfg.home.theming.wallpaper != null;
 in
 {
   config = lib.mkIf osConfig.cfg.desktop.hyprland.enable {

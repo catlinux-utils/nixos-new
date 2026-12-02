@@ -50,11 +50,14 @@ flake.nix              description + inputs + outputs; declares the hosts via mk
 lib/                   mkHost.nix (host assembler), importNixFiles.nix (auto-importer)
 overlays/unstable.nix  pkgs.unstable.<pkg> for everything
 .github/workflows/     manual CI (fmt + flake check + per-host toplevel builds), flake-update PR
-hosts/<name>/          default.nix (feature switches) + hardware-configuration.nix;
-                       wsl has none (NixOS-WSL owns boot/disks)
+hosts/<name>/          default.nix (machine profile + feature switches) +
+                       hardware-configuration.nix; wsl has none (NixOS-WSL owns boot/disks)
+hosts/common.nix       fleet-wide git commit identity defaults (mkDefault, imported by mkHost)
+hosts/desktop-lite.nix desktop variant: override module force-dropping heavy features
 hosts/installer/       live ISO (Phase 6) — a mkHost host whose config boots as an image:
                        greetd-autologin Hyprland live env; built with
                        nixos-rebuild build-image --image-variant iso
+wallpapers/            shared wallpaper collection (desktop, laptop, installer)
 scripts/               nixos-disk (partition+format), nixos-mount (mount/--umount), nixos-format-part
 modules/nixos/         system feature modules (auto-imported, cfg.* options), grouped
                        in category folders: core/ (always-on baseline), boot/,
@@ -96,6 +99,11 @@ AGENTS.md README.md    this file / project overview
   arguments stay on one line when they fit, final newline. Don't hand-format against nixfmt's
   choices.
 - Prefer `lib.mkEnableOption` / `lib.mkIf` / `lib.mkOption` over raw attrsets.
+- Option-name case: multi-word segments are hyphenated only when they are the upstream
+  package/service name verbatim (`nix-ld`, `nix-index`, `password-store`, `input-remapper`,
+  `auto-cpufreq`, `uptime-kuma`, `yt-dlp`); constructed names stay camelCase (`desktopApps`,
+  `prefetchTools`, `macRandomization`, `enable32Bit`). Toggles end in `.enable` (the historical
+  `cfg.home.hyprland.lock` excepted).
 - One feature per file; the file is named after the feature (`ssh.nix`, `gaming.nix`). A feature
   that outgrows one file becomes a folder of sibling `.nix` files (`modules/home/desktop/hyprland/`).
 - Modules are grouped into **category folders** by domain (`modules/nixos/core|boot|desktop|
@@ -121,7 +129,8 @@ AGENTS.md README.md    this file / project overview
    `osConfig.cfg.home.*`), whose options are declared in the NixOS tree —
    `modules/nixos/home-options.nix` for home features — so hosts set them under the same
    `cfg.*` namespace.
-5. Enable nothing by default — hosts flip the switches in `hosts/<name>/default.nix`.
+5. Enable nothing by default — hosts flip the switches in their `default.nix` (or a variant
+   override module).
 6. A feature that implies another uses `mkDefault`/direct set of the other's switch (see
    `desktop/hyprland.nix` setting `cfg.desktop.enable` in PLAN.md §1.5).
 7. The auto-importer skips files named `default.nix` and `hardware-configuration.nix` — never
@@ -131,8 +140,9 @@ AGENTS.md README.md    this file / project overview
    is auto-imported, so the folder must not contain a `default.nix`. Keep one writer per shared
    settings key across the folder's files (no double-owned config).
 9. Raw config assets (`hyprland.lua`, `rofi.rasi`, the quickshell QML, the matugen templates in
-   `modules/home/theming/templates/`) are vendored verbatim next to their module — never generate
-   them from Nix values or interpolate into them; they must stay copyable to non-NixOS machines.
+   `modules/home/theming/templates/`) and the shared `wallpapers/` collection are vendored
+   verbatim next to their module — never generate them from Nix values or interpolate into them;
+   they must stay copyable to non-NixOS machines.
    The auto-importer only picks up `.nix`, so non-Nix asset files inside feature folders are
    safe. Runtime-generated files (the matugen palette + rendered templates) live in
    `~/.cache/theming/` and the running wallpaper copy in `~/.local/state/theming/` — both
@@ -160,9 +170,12 @@ in the same commit.
 ## Recipes
 
 ### Add a host
-1. Create `hosts/<name>/default.nix` — the self-contained host entry: one `cfg = { ... }` tree,
-   sectioned identity (`user`), locale, git remote (`git.remote`) + identity (`home.git`), then
-   feature switches.
+1. Create `hosts/<name>/default.nix` — the machine profile: hardware imports, host-specific
+   overrides, then feature switches in one `cfg = { ... }` tree. Locale and git commit identity
+   fall back to the core option defaults + `hosts/common.nix` (`mkDefault`); keep `cfg.user.name`
+   and `cfg.repo.remote` explicit — `scripts/nixos-copy-repo` parses them from the host file. A
+   variant of an existing machine is a small override module instead of a second host directory —
+   see `hosts/desktop-lite.nix` + `extraModules` in `flake.nix`.
 2. Create `hosts/<name>/hardware-configuration.nix` — real one from `nixos-generate-config` on the
    machine (never hand-write disk config).
 3. Register in `flake.nix`: `nixosConfigurations.<name> = mkHost { hostname = "<name>"; };`

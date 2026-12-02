@@ -4,11 +4,15 @@ Every knob a host can set, in one place. Options are declared in the NixOS modul
 (`modules/nixos/**/*.nix`, grouped into category folders — folder membership is tree organisation
 only, options stay in the flat `cfg.*` tree; home-feature options in
 `modules/nixos/home-options.nix`) and hosts set
-them in `hosts/<name>/default.nix` under the flat `cfg.*` tree.
+them in their host entry (or a variant override module, see `hosts/desktop-lite.nix`) under the
+flat `cfg.*` tree.
 
 Conventions: feature switches are `lib.mkEnableOption` → **default off**; hosts flip them.
-Home-feature options default **on** unless noted (a sane user environment for free). To
-re-derive this list: `grep -rn "options.cfg" modules/nixos/`. The installer ISO
+Home-feature options default **on** unless noted (a sane user environment for free). Multi-word
+option segments are hyphenated only when they are the upstream package/service name verbatim
+(`nix-ld`, `nix-index`, `password-store`, `input-remapper`, `auto-cpufreq`, `uptime-kuma`,
+`yt-dlp`); constructed names stay camelCase (`desktopApps`, `prefetchTools`, `macRandomization`,
+`enable32Bit`). To re-derive this list: `grep -rn "options.cfg" modules/nixos/`. The installer ISO
 (`hosts/installer/default.nix`) consumes options too — Hyprland desktop + theming +
 NetworkManager/resolved, `cfg.boot` deliberately off (the ISO variant owns the loader) — but
 it's an image, so it isn't in the host matrices.
@@ -22,17 +26,17 @@ These modules apply on every host — only their value options are configurable:
 | `core/logging.nix` | — | journald: persistent storage + size cap |
 | `core/nix.nix` | — | Lix, flakes, allowUnfree, store optimisation, pinned registry, no channels, GC-survivor settings for direnv |
 | `core/nh.nix` | `cfg.nh.flakeDir` (path, `/etc/nixos`; mkHost defaults it to `/home/<user>/github/nixos`) | `nh` CLI + daily GC (`--keep 5 --keep-since 3d`); flake path via `NH_FLAKE` |
-| `core/locale.nix` | `cfg.locale.timeZone` (str, `Europe/Warsaw`) · `cfg.locale.defaultLocale` (str, `en_US.UTF-8`) · `cfg.locale.keyboard` (str, `pl`) | timezone, locale set, console + X/Wayland keymap |
+| `core/locale.nix` | `cfg.locale.timeZone` (str, `Europe/Warsaw`) · `cfg.locale.defaultLocale` (str, `pl_PL.UTF-8`) · `cfg.locale.keyboard` (str, `pl`) | timezone; Polish system language (LANG + all LC_* categories, so localized apps, date/number/currency formatting and collation); console + X/Wayland keymap |
 | `core/users.nix` | `cfg.user.name` (str, `cat`) · `cfg.user.fullName` (str, `ThePolishcat`) · `cfg.user.initialPassword` (nullOr str, `"cat"`) | creates the main user (wheel, zsh login shell); password only for first deploy |
-| `mkHost.nix` (lib/) | `cfg.git.remote` (nullOr str, `null`) | origin URL for the flake working copy; `scripts/nixos-copy-repo` reads it from the host file and preconfigures the delivered copy's git (origin + main tracking, owned by `cfg.user.name`) — hardware-configuration changes can then be committed and pushed from the host (identity: `cfg.home.git`) |
+| `mkHost.nix` (lib/) | `cfg.repo.remote` (nullOr str, `null`) | origin URL for the flake working copy; `scripts/nixos-copy-repo` reads it from the host file and preconfigures the delivered copy's git (origin + main tracking, owned by `cfg.user.name`) — hardware-configuration changes can then be committed and pushed from the host (identity: `cfg.home.git`) |
 
 ## System feature switches
 
 Default off unless noted. "On" = hosts currently setting it.
 
-`desktop-lite` is not given its own column: it's the slim profile for the same machine as
-`desktop` — its wiring equals the `desktop` column minus `gaming`, `ollama`, `kdeconnect`,
-`printing`, `geolocation` and `tailscale` (everything else, including home options, identical).
+`desktop-lite` is not given its own column: it is `desktop` plus `hosts/desktop-lite.nix`, an
+override module that force-disables `gaming`, `ollama`, `kdeconnect`, `printing`, `geolocation`
+and `tailscale` (everything else, including home options and hardware, is identical).
 
 | Option | Turns on | desktop | laptop | server | wsl |
 |---|---|:---:|:---:|:---:|:---:|
@@ -69,20 +73,19 @@ Default off unless noted. "On" = hosts currently setting it.
 | `cfg.fail2ban.enable` | fail2ban — upstream attaches its sshd jail when `cfg.ssh.enable`, reads the journal, nftables banaction; escalating bantime | – | – | ✓ | – |
 | `cfg.monitoring.nodeExporter.enable` | Prometheus node exporter (port 9100, firewall stays closed — scrape over Tailscale) — dormant | – | – | – | – |
 | `cfg.monitoring.netdata.enable` | Netdata real-time dashboard (port 19999, firewall stays closed) — dormant | – | – | – | – |
-| `cfg.monitoring.uptimeKuma.enable` | Uptime Kuma (localhost:3001; built-in notifiers cover ntfy/healthchecks-style push) — dormant | – | – | – | – |
-| `cfg.power.powerProfiles.enable` / `.tlp.enable` / `.autoCpufreq.enable` | the three power governors — mutually exclusive (assertion; upstream also asserts ppd vs the others; GNOME hosts mkDefault ppd on) — dormant | – | – | – | – |
+| `cfg.monitoring.uptime-kuma.enable` | Uptime Kuma (localhost:3001; built-in notifiers cover ntfy/healthchecks-style push) — dormant | – | – | – | – |
+| `cfg.power.powerProfiles.enable` / `.tlp.enable` / `.auto-cpufreq.enable` | the three power governors — mutually exclusive (assertion; upstream also asserts ppd vs the others; GNOME hosts mkDefault ppd on) — dormant | – | – | – | – |
 | `cfg.power.thermald.enable` | Intel thermal management daemon — dormant | – | – | – | – |
 | `cfg.fprintd.enable` | fprintd fingerprint login — PAM picks it up automatically (`fprintAuth` defaults to the daemon switch; enroll with `fprintd-enroll`) — dormant | – | – | – | – |
 | `cfg.ratbagd.enable` | ratbagd (gaming-mouse daemon) + piper GUI — upstream renamed `services.ratbag` → `services.ratbagd` — dormant | – | – | – | – |
 | `cfg.openrazer.enable` | OpenRazer daemon (user service; main user wired into its device group) — dormant | – | – | – | – |
 | `cfg.opentabletdriver.enable` | OpenTabletDriver (udev rules + user service; upstream blacklists the conflicting wacom/hid-uclogic kernel modules) — dormant | – | – | – | – |
-| `cfg.inputRemapper.enable` | input-remapper daemon + GTK GUI (upstream keeps udev hotplug rules off by default) — dormant | – | – | – | – |
+| `cfg.input-remapper.enable` | input-remapper daemon + GTK GUI (upstream keeps udev hotplug rules off by default) — dormant | – | – | – | – |
 | `cfg.keyboard.qmk.enable` / `.zsa.enable` | keyboard flashing udev rules (QMK: Keychron via `.keychronSupport`; ZSA: ErgoDox EZ/Planck EZ/Moonlander) — dormant | – | – | – | – |
 | `cfg.usbmuxd.enable` | usbmuxd + libimobiledevice CLI (iPhone/iPad USB pairing, tethering) — dormant | – | – | – | – |
 | `cfg.sunshine.enable` | Sunshine game-stream host (user service on graphical-session.target, avahi discovery, uinput; LAN ports opened via mkDefault — override per host) — dormant | – | – | – | – |
-| `cfg.backup.enable` | restic + borg job passthroughs (dormant — credentials wait on the Phase 3 sops key) | – | – | – | – |
 | `cfg.secrets.enable` | sops-nix defaults (age via SSH host key, `secrets/secrets.yaml`); needs the master age identity set up first (see `.sops.yaml`) | – | – | – | – |
-| `cfg.updates.auto.enable` | scheduled flake-aware auto-updates (`system.autoUpgrade` pulls the flake at `cfg.nh.flakeDir`) — dormant | – | – | – | – |
+| `cfg.updates.enable` | scheduled flake-aware auto-updates (`system.autoUpgrade` pulls the flake at `cfg.nh.flakeDir`) — dormant | – | – | – | – |
 | `cfg.boot.secureBoot.enable` | UKIs via lanzaboote: signed UKI per generation in `ESP/EFI/Linux`, discovered by the signed systemd-boot lzbt installs (firmware Secure Boot optional — off works); boot menu capped at 5 generations (4 with measuredBoot) so non-NixOS entries (Windows auto-listed) stay easy to reach; ESP at `/efi` | ✓ | ✓ | ✓ | – |
 | `cfg.attic.enable` | attic binary-cache server (`services.atticd`) — dormant, needs a sops secret first | – | – | – | – |
 
@@ -90,7 +93,7 @@ Default off unless noted. "On" = hosts currently setting it.
 
 Disk layout lives in each host's generated `hardware-configuration.nix` (LUKS-on-Btrfs,
 ESP: 1G vfat mounted at `/efi`); `scripts/nixos-disk` creates it on disk. Btrfs
-maintenance is the `cfg.btrfsMaintenance` switch (`modules/nixos/maintenance/btrfs.nix`).
+maintenance is the `cfg.storage.btrfs` switch (`modules/nixos/maintenance/btrfs.nix`).
 
 | Host | Layout |
 |---|---|
@@ -102,8 +105,8 @@ maintenance is the `cfg.btrfsMaintenance` switch (`modules/nixos/maintenance/btr
 
 | Option | Type, default | Effect |
 |---|---|---|
-| `cfg.btrfsMaintenance.enable` | bool, **off** | weekly scrub + monthly balance (`-dusage=50` on `/`) — Btrfs hosts flip it |
-| `cfg.btrfsMaintenance.light` | bool, **off** | lighter schedule for portables: monthly scrub, no balance timer |
+| `cfg.storage.btrfs.enable` | bool, **off** | weekly scrub + monthly balance (`-dusage=50` on `/`) — Btrfs hosts flip it |
+| `cfg.storage.btrfs.light` | bool, **off** | lighter schedule for portables: monthly scrub, no balance timer |
 
 ### Sub-options (set per host when needed)
 
@@ -119,10 +122,10 @@ maintenance is the `cfg.btrfsMaintenance` switch (`modules/nixos/maintenance/btr
 | `cfg.boot.plymouth.theme` | str, `tribar` | Plymouth theme name |
 | `cfg.power.lidSwitch` | nullOr enum (logind.conf(5) actions: ignore/poweroff/reboot/halt/kexec/suspend/hibernate/hybrid-sleep/suspend-then-hibernate/lock), `null` | `HandleLidSwitch` override — null = upstream default (suspend). 26.05 name: `services.logind.settings.Login.HandleLidSwitch` (`extraConfig` removed) |
 | `cfg.compat.nix-ld.libraries` | listOf package, `[]` | libs for non-Nix binaries |
-| `cfg.backup.restic.jobs` | attrsOf anything, `{}` | assigned to `services.restic.backups` (26.05-verified fields); credentials via `config.sops.secrets.<name>.path` |
+| `cfg.backup.restic.jobs` | attrsOf anything, `{}` | assigned to `services.restic.backups` (26.05-verified fields); credentials via `config.sops.secrets.<name>.path`. No enable switch: empty job sets generate no units, so defining jobs is opting in |
 | `cfg.backup.borg.jobs` | attrsOf anything, `{}` | assigned to `services.borgbackup.jobs`; secrets via `passCommand`/`environment` referencing sops files, never values |
 | `cfg.user.initialPassword` | nullOr str, `"cat"` | first-deploy password — locked account without it (see PLAN Phase 2) |
-| `cfg.updates.auto.dates` / `.operation` / `.allowReboot` | str, `04:40` · enum `switch|boot`, `switch` · bool, off | timer schedule · switch vs stage-for-reboot · reboot consent |
+| `cfg.updates.dates` / `.operation` / `.allowReboot` | str, `04:40` · enum `switch|boot`, `switch` · bool, off | timer schedule · switch vs stage-for-reboot · reboot consent |
 | `cfg.boot.secureBoot.autoKeys.enable` / `.measuredBoot.enable` | bool, off | auto-generate + auto-enroll the sbctl key bundle into firmware NVRAM · systemd-pcrlock PCR policy (caps boot generations at 4) |
 | `cfg.attic.port` / `.environmentFile` / `.settings` | port, `8080` · nullOr path, `null` (required when enabled) · attrs, `{}` | listen port (firewall-opened) · sops-decrypted env file — `config.sops.secrets.<name>.path`, never a value · settings.toml passthrough |
 
@@ -155,7 +158,7 @@ the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
 |---|---|---|
 | `cfg.home.shell.enable` | bool, on | zsh + catlinux theme + fzf/lsd/btop/bat/zoxide/atuin/yazi/lazygit/tealdeer + yt-dlp/ffmpeg/ncdu/duf/nix-tree/nix-prefetch-git utilities |
 | `cfg.home.git.enable` | bool, on | git + delta + lfs, `init.defaultBranch = main` |
-| `cfg.home.git.name` / `.email` | nullOr str, `null` | git identity (null = unset) |
+| `cfg.home.git.name` / `.email` | nullOr str, `null` (`hosts/common.nix` seeds the fleet identity) | git identity (null = unset) |
 | `cfg.home.terminal.enable` | bool, on | kitty |
 | `cfg.home.neovim.enable` | bool, on | neovim as default editor, vi/vim aliases |
 | `cfg.home.xdg.enable` | bool, on | XDG dirs + mime defaults |
@@ -172,33 +175,37 @@ the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
 | `cfg.home.brave.enable` | bool, on | Brave browser (needs a desktop session) |
 | `cfg.home.mpv.enable` | bool, on | mpv media player (needs a desktop session) |
 | `cfg.home.pinta.enable` | bool, on | Pinta image editor (split from desktopApps — pulls dotnet) |
-| `cfg.home.ytDlp.enable` | bool, on | yt-dlp in the CLI bundle (pulls the deno runtime) |
+| `cfg.home.yt-dlp.enable` | bool, on | yt-dlp in the CLI bundle (pulls the deno runtime) |
 | `cfg.home.prefetchTools.enable` | bool, on | nix-prefetch-git/-github (pulls the nix-*-dev closure) |
 | `cfg.home.theming.enable` | bool, **off** | runtime wallpaper theming: matugen extracts a Material-You palette from the running wallpaper into `~/.cache/theming/` (bar, kitty, mako, rofi, hyprlock; gtk css + the kvantum theme render straight into `~/.config`), waypaper (`SUPER+SHIFT+W`) is the picker, `wallswitch <image>` the CLI. Generated files are outside HM management. Works on any desktop (GNOME/Hyprland/Plasma) — GNOME manages wallpaper natively, theming recolors GTK/Qt. |
 | `cfg.home.theming.wallpapers` | listOf path, `[]` | shipped collection installed to `~/Pictures/Wallpapers/` (store symlinks; picking one copies it) |
-| `cfg.home.hyprland.wallpaper` | nullOr path, `null` | install-time default wallpaper — seeds `~/.local/state/theming/current` exactly once (the state copy is authoritative afterwards; deleting it re-seeds); on Hyprland it also gates hyprpaper (which always loads the state file), elsewhere it only feeds the palette. Requires `theming.enable`. |
+| `cfg.home.theming.wallpaper` | nullOr path, `null` | install-time default wallpaper — seeds `~/.local/state/theming/current` exactly once (the state copy is authoritative afterwards; deleting it re-seeds); on Hyprland it also gates hyprpaper (which always loads the state file), elsewhere it only feeds the palette. Requires `theming.enable`. |
 | `cfg.home.hyprland.lock` | bool, on | hypridle + hyprlock screen-lock stack (idle auto-lock, SUPER+L, sleep lock); one toggle for the pair — hypridle's `lock_cmd` invokes hyprlock. Off also drops brightnessctl. Hyprland-only. Passwordless accounts (the installer's live `nixos` user) must turn this off: nothing unlocks hyprlock against an empty shadow hash. |
 
 The app bundles and CLI tails above can be dropped per host — the installer ISO turns off
-`vscode`, `mpv`, `pinta`, `ytDlp` and `prefetchTools` for a slim live environment (browser,
+`vscode`, `mpv`, `pinta`, `yt-dlp` and `prefetchTools` for a slim live environment (browser,
 file manager and gparted stay useful during an install).
 
 ## Per-host values
+
+Identity/locale/git rows: `cfg.locale.*` and `cfg.home.git.*` are fleet defaults (core options /
+`hosts/common.nix`); `cfg.user.*` and `cfg.repo.remote` stay explicit because
+`scripts/nixos-copy-repo` parses them from the host file.
 
 | | desktop | laptop | server | wsl |
 |---|---|---|---|---|
 | `cfg.user.name` | `cat` | `cat` | `cat` | `cat` |
 | `cfg.locale.*` | defaults | defaults | defaults | defaults |
-| `cfg.btrfsMaintenance.enable` / `.light` | ✓ | ✓ (light) | ✓ | – |
+| `cfg.storage.btrfs.enable` / `.light` | ✓ | ✓ (light) | ✓ | – |
 | `cfg.nh.flakeDir` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/nixos` (WSL-specific) |
-| `cfg.git.remote` | `git@github.com:catlinux-utils/nixos-new.git` | same | same | same |
+| `cfg.repo.remote` | `git@github.com:catlinux-utils/nixos-new.git` | same | same | same |
 | `cfg.home.git.name` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` | `ThePolishcat` |
-| `cfg.home.hyprland.wallpaper` | `./wallpapers/dusk.png` (install-time default) | `./wallpapers/dusk.png` (palette seed) | – | – |
+| `cfg.home.theming.wallpaper` | `wallpapers/dusk.png` (install-time default) | `wallpapers/dusk.png` (palette seed) | – | – |
 | `cfg.home.hyprland.lock` | ✓ | – | – | – |
 | `cfg.home.theming.enable` | ✓ | ✓ | – | – |
-| `cfg.home.theming.wallpapers` | `./wallpapers/` (dusk, dawn, moss, ember) | `./wallpapers/` (dusk, dawn, moss, ember) | – | – |
+| `cfg.home.theming.wallpapers` | `wallpapers/` (dusk, dawn, moss, ember) | `wallpapers/` (dusk, dawn, moss, ember) | – | – |
 
-`cfg.home.git.email` is `88453875+PolskiKocurek@users.noreply.github.com` on all four hosts (the
+`cfg.home.git.email` is `88453875+PolskiKocurek@users.noreply.github.com` for the whole fleet (the
 legacy flake's commit identity).
 
 The installer ISO (not in the matrix) turns `cfg.home.hyprland.lock` off: the live `nixos`

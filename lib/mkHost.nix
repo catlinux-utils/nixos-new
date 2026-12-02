@@ -25,7 +25,7 @@ lib.nixosSystem {
     (
       { config, ... }:
       {
-        options.cfg.git.remote = lib.mkOption {
+        options.cfg.repo.remote = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
           # declared here, not a feature module: per-host knob consumed by
@@ -52,6 +52,8 @@ lib.nixosSystem {
       }
     )
     { nixpkgs.overlays = [ unstable-overlay ]; }
+    # fleet-wide identity defaults (mkDefault: a host overrides what differs)
+    ../hosts/common.nix
     ../modules/nixos
     ../hosts/${hostname}
 

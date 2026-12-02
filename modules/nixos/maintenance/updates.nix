@@ -7,7 +7,7 @@
   ...
 }:
 {
-  options.cfg.updates.auto = {
+  options.cfg.updates = {
     enable = lib.mkEnableOption "scheduled automatic system updates (flake-aware system.autoUpgrade)";
 
     dates = lib.mkOption {
@@ -32,13 +32,13 @@
     allowReboot = lib.mkEnableOption "rebooting into the new generation when the upgrade requires it";
   };
 
-  config = lib.mkIf config.cfg.updates.auto.enable {
+  config = lib.mkIf config.cfg.updates.enable {
     system.autoUpgrade = {
       enable = true;
       flake = toString config.cfg.nh.flakeDir;
       # flake mode: no channel mechanism (nix.nix keeps channels off anyway)
       upgrade = false;
-      inherit (config.cfg.updates.auto)
+      inherit (config.cfg.updates)
         dates
         operation
         allowReboot

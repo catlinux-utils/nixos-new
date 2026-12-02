@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.cfg.inputRemapper.enable = lib.mkEnableOption "input-remapper, input-device button remapping";
+  options.cfg.input-remapper.enable = lib.mkEnableOption "input-remapper, input-device button remapping";
 
-  config = lib.mkIf config.cfg.inputRemapper.enable {
+  config = lib.mkIf config.cfg.input-remapper.enable {
     services.input-remapper.enable = true;
   };
 }

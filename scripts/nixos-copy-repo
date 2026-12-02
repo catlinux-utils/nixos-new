@@ -4,6 +4,7 @@
 # nothing hardcoded, so the copy lands where cfg.nh.flakeDir points.
 # Parsing is a plain sed on the canonical nixfmt layout (fails loudly on a
 # reformat). The copy carries gitignored files too (e.g. decrypted secrets).
+# Variant hosts (desktop-lite) reuse their base machine's directory — pass the base.
 
 set -euo pipefail
 
@@ -60,7 +61,14 @@ main() {
   [[ -z "$HOST" ]] && { err "Host name required."; usage; exit 1; }
 
   local hostfile="$REPO/hosts/$HOST/default.nix"
-  [[ -f "$hostfile" ]] || { err "No such host: $HOST ($hostfile missing)."; exit 1; }
+  if [[ ! -f "$hostfile" ]]; then
+    if [[ -f "$REPO/hosts/$HOST.nix" ]]; then
+      err "Variant host '$HOST' reuses its base machine's directory — pass the base host (the copy is identical)."
+    else
+      err "No such host: $HOST ($hostfile missing)."
+    fi
+    exit 1
+  fi
 
   local target_user
   target_user=$(sed -n '/user = {/,/};/p' "$hostfile" \
@@ -78,10 +86,10 @@ main() {
   cp -R "$REPO" "$dest"
 
   # Preconfigure origin + main tracking directly (`git branch
-  # --set-upstream-to` refuses an unborn branch); remote from cfg.git.remote.
+  # --set-upstream-to` refuses an unborn branch); remote from cfg.repo.remote.
   # Copies that already carry history are left untouched.
   local remote
-  remote=$(sed -n 's/^ *git.remote = "\(.*\)";.*/\1/p' "$hostfile" | head -1)
+  remote=$(sed -n 's/^ *repo.remote = "\(.*\)";.*/\1/p' "$hostfile" | head -1)
   if [[ -n "$remote" && ! -e "$dest/.git" ]]; then
     git -C "$dest" init -b main
     git -C "$dest" remote add origin "$remote"

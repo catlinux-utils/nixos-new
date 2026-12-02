@@ -6,7 +6,7 @@
 }:
 {
   options.cfg.boot = {
-    enable = lib.mkEnableOption "UKI boot via lanzaboote (silent boot, zram)";
+    enable = lib.mkEnableOption "the loader base — ESP at /efi, silent console, zram (systemd-boot is the fallback loader; cfg.boot.secureBoot replaces it with signed UKIs)";
 
     zenKernel.enable = lib.mkEnableOption "the zen kernel (linuxPackages_zen)";
 
