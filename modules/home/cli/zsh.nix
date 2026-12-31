@@ -258,6 +258,11 @@
     programs.lazygit.enable = true;
     programs.tealdeer.enable = true;
 
+    programs.nix-your-shell = {
+      enable = true;
+      nix-output-monitor.enable = true;
+    };
+
     # heavy tails are per-host kill switches (installer turns them off)
     home.packages =
       with pkgs;
