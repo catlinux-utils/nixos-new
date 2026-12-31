@@ -5,8 +5,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    # AMD GPU stack (initrd amdgpu, 32-bit GL) + Ryzen 7000 microcode
-    # + B650 suspend fix (immediate-wakeup bug)
     inputs.nixos-hardware.nixosModules.common-gpu-amd
     inputs.nixos-hardware.nixosModules.common-cpu-amd
     inputs.nixos-hardware.nixosModules.gigabyte-b650
@@ -15,17 +13,14 @@
   cfg = {
     storage.btrfs.enable = true;
 
-    # identity — script-parsed (scripts/nixos-copy-repo); fullName/locale/git
-    # commit identity fall back to the core option defaults + hosts/common.nix
+    # identity: script-parsed (nixos-copy-repo); rest falls back to defaults
     user = {
       name = "cat";
       fullName = "cat";
     };
     repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
 
-    # matugen palette from the running wallpaper + waypaper picker
-    # (SUPER+SHIFT+W); `wallpaper` is the install-time default — seeds
-    # ~/.local/state/theming/current exactly once, never re-applied after
+    # wallpaper seeds theming state exactly once; never re-applied
     home.theming.enable = true;
     home.theming.wallpapers = [
       ../../wallpapers/dusk.png
@@ -35,11 +30,10 @@
     ];
     home.theming.wallpaper = ../../wallpapers/dusk.png;
 
-    # features — host matrix: PLAN.md §1.7
     boot.enable = true;
     boot.zenKernel.enable = true;
     boot.plymouth.enable = true;
-    boot.secureBoot.enable = true; # UKIs via lanzaboote; ESP at /efi
+    boot.secureBoot.enable = true;
     boot.secureBoot.autoKeys.enable = true;
     networking.networkManager.enable = true;
     networking.resolved.enable = true;
@@ -55,13 +49,11 @@
     ollama.rocmGfx = "10.3.0";
     kdeconnect.enable = true;
 
-    # standard defaults — PLAN.md §2.1
+    home.direnv.enable = true;
+
     firmware.enable = true;
     storage.enable = true;
     bluetooth.enable = true;
-    printing.enable = true;
-    geolocation.enable = true;
-    tailscale.enable = true;
   };
 
   # first-install marker — do NOT bump together with the nixpkgs pin
