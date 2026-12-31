@@ -21,8 +21,7 @@
     };
   };
 
-  # Self-gating: switches set on hosts whose generated hardware config isn't
-  # installed yet (placeholder, no fileSystems) stay assertion-clean.
+  # self-gating: stays assertion-clean on placeholder hardware configs
   config =
     lib.mkIf
       (
@@ -44,9 +43,7 @@
         };
         systemd.services.btrfs-balance = lib.mkIf (!config.cfg.storage.btrfs.light) {
           wantedBy = [ "btrfs-balance.timer" ];
-          # btrfs-progs isn't pulled in by anything else (autoScrub uses an
-          # absolute store path) — without this the unit fails with
-          # "command not found"
+          # needed: autoScrub uses absolute store path, unit fails without it
           path = [ pkgs.btrfs-progs ];
           serviceConfig.Type = "oneshot";
           script = "btrfs balance start -dusage=50 /";

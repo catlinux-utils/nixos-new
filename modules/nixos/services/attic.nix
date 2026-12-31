@@ -1,6 +1,4 @@
-# Phase 6 — own binary cache via upstream services.atticd. Dormant; when it
-# lands (server first) cfg.attic.environmentFile must point at a sops-decrypted
-# file (store-leak rule — see secrets.nix).
+# environmentFile must be a sops-decrypted file (store-leak rule)
 {
   lib,
   config,
@@ -35,7 +33,6 @@
   };
 
   config = lib.mkIf config.cfg.attic.enable {
-    # fail at eval time, not at service start
     assertions = [
       {
         assertion = config.cfg.attic.environmentFile != null;

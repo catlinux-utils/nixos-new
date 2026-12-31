@@ -5,12 +5,9 @@
 }:
 {
   config = lib.mkIf osConfig.cfg.home.git.enable {
-    # delta moved to its own programs.delta tree on release-26.05
+    # delta has own programs.delta tree in 26.05
     programs.delta.enable = true;
 
-    # GitHub CLI — one-time per-machine auth (device code + SSH key upload);
-    # the credential helper only kicks in for HTTPS remotes — harmless with
-    # the repo's SSH origin
     programs.gh.enable = true;
 
     programs.git = {

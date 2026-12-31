@@ -9,8 +9,7 @@
   config = lib.mkIf config.cfg.tailscale.enable {
     services.tailscale = {
       enable = true;
-      # direct connections need the tunnel port (UDP 41641) open; hosts stay
-      # mesh clients — subnet routing / exit nodes are a per-host decision
+      # first auth: run `tailscale up` once per host
       openFirewall = true;
       useRoutingFeatures = "client";
     };

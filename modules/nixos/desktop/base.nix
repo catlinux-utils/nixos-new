@@ -12,7 +12,7 @@ in
 
   config = lib.mkMerge [
     {
-      # the DE modules each flip cfg.desktop.enable; make enabling two a hard error
+      # enabling two DEs is a hard error
       assertions = [
         {
           assertion =
@@ -38,7 +38,6 @@ in
         ];
       };
 
-      # gsettings/dconf backend for desktop apps (HM's gtk/qt theming)
       programs.dconf.enable = true;
 
       xdg.portal = {
@@ -47,7 +46,6 @@ in
         config.common.default = [ "gtk" ];
       };
 
-      # lets DEs (and HM's xdg.userDirs) create/update the standard user dirs
       environment.systemPackages = [ pkgs.xdg-user-dirs ];
     })
   ];

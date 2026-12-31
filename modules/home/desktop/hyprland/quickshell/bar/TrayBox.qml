@@ -1,4 +1,3 @@
-// System tray pill — hidden when no tray items exist
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray

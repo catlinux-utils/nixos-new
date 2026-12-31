@@ -14,9 +14,7 @@
     (lib.mkIf config.cfg.sandbox.flatpak.enable {
       services.flatpak.enable = true;
 
-      # Flathub bootstrap (26.05's services.flatpak has no remotes option;
-      # Flatseal has no nixpkgs attr on 26.05). Needs network-online: without
-      # it the unit fails on boots where the net isn't up yet
+      # no remotes option / Flatseal attr in 26.05; needs network-online
       systemd.services.flatpak-flathub = {
         wantedBy = [ "multi-user.target" ];
         after = [ "network-online.target" ];

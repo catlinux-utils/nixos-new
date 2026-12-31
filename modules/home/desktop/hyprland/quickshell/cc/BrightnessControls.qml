@@ -1,6 +1,3 @@
-// command center: brightness row — tap-icon-to-zero button, slider,
-// percentage readout. Brightness state comes from /sys like the bar stats;
-// writes go through brightnessctl. Hidden when no backlight exists.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -52,8 +49,7 @@ RowLayout {
         running: false
     }
 
-    // keeps the slider in sync (set is done by brightnessctl, files catch up
-    // a moment later)
+    // slider syncs from /sys (brightnessctl set lands there a moment later)
     Timer {
         interval: 1500
         running: brightnessControls.backlightPath !== "" && brightnessControls.Window.window !== null && brightnessControls.Window.window.visible
@@ -72,7 +68,6 @@ RowLayout {
         glyph: "󰃟"
         name: brightnessControls.brightPerc > 0 ? "Turn screen off" : "Restore brightness"
         onActivate: () => {
-            // tap the icon: jump to 0 / back to previous
             if (brightnessControls.brightPerc > 0) {
                 brightnessControls.prevBright = brightnessControls.brightNow;
                 brightnessControls.brightNow = 0;

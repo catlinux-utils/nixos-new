@@ -1,27 +1,28 @@
 #!/usr/bin/env bash
-# nixos-mount — mount prepared disk for nixos-install or maintenance
-# Auto-detects layout from partition labels, mounts subvolumes correctly.
+# auto-detects layout from partition labels
 
 set -euo pipefail
 
-# ─── Config ──────────────────────────────────────────────────────────
 MNT="/mnt"
-DISK=""            # empty = auto-detect (disk with a cryptroot partition)
-OPEN_LUKS="yes"    # yes | no (assume already open)
+DISK=""
+OPEN_LUKS="yes"
 CLOSE_ON_EXIT="no"
-UMOUNT="no"        # yes = unmount + close LUKS instead of mounting
+UMOUNT="no"
 
-# ─── Pretty ──────────────────────────────────────────────────────────
 RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'; BLU='\033[0;34m'; NC='\033[0m'
 info() { echo -e "${BLU}[info]${NC} $*"; }
 ok()   { echo -e "${GRN}[ok]${NC}  $*"; }
 warn() { echo -e "${YEL}[warn]${NC} $*"; }
 err()  { echo -e "${RED}[err]${NC}  $*"; }
 
-# ─── Usage ───────────────────────────────────────────────────────────
 usage() {
   cat <<EOF
 Usage: nixos-mount [options] [disk]
+
+Opens the LUKS volumes on the target disk (if any) and mounts the
+installed system under the mount point, ready for nixos-install or
+maintenance work; with --umount it unmounts everything again and
+closes the LUKS volumes. Run as root.
 
 Disk is auto-detected (the one carrying a cryptroot partition);
 pass it explicitly only with multiple candidate disks.
@@ -43,7 +44,6 @@ Mounts:
 EOF
 }
 
-# ─── Parse args ──────────────────────────────────────────────────────
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -58,7 +58,6 @@ parse_args() {
   done
 }
 
-# ─── Find partitions ─────────────────────────────────────────────────
 find_parts() {
   ESP=$(lsblk -rno PATH,PARTLABEL "$DISK" 2>/dev/null | awk '$2=="ESP" {print $1}')
   CRYPTROOT=$(lsblk -rno PATH,PARTLABEL "$DISK" 2>/dev/null | awk '$2=="cryptroot" {print $1}')
@@ -68,7 +67,6 @@ find_parts() {
   SWAPDEV=$(lsblk -rno PATH,PARTLABEL "$DISK" 2>/dev/null | awk '$2=="swap" {print $1}')
 }
 
-# ─── Helpers ─────────────────────────────────────────────────────────
 open_luks() {
   local part="$1" name="$2"
   if ! [[ -b "/dev/mapper/$name" ]]; then
@@ -86,19 +84,16 @@ mount_subvol() {
   ok "Mounted $subvol ($device) -> $target"
 }
 
-# ─── Main ────────────────────────────────────────────────────────────
 main() {
   parse_args "$@"
   [[ $EUID -ne 0 ]] && { err "Run as root (sudo)."; exit 1; }
 
-  # Umount mode: unmount + close LUKS, no mounting
   if [[ "$UMOUNT" == "yes" ]]; then
     unmount_close
     ok "Done."
     exit 0
   fi
 
-  # Auto-detect: the disk carrying a cryptroot partition
   if [[ -z "$DISK" ]]; then
     for d in $(lsblk -dno PATH -e 7,11); do
       if lsblk -rno PATH,PARTLABEL "$d" 2>/dev/null | awk '$2=="cryptroot"' | grep -q .; then
@@ -113,7 +108,6 @@ main() {
   find_parts
   [[ -z "$ESP" || -z "$CRYPTROOT" ]] && { err "Required partitions not found on $DISK"; exit 1; }
 
-  # Root device: LUKS mapper when encrypted, partition directly when not
   ROOTDEV="/dev/mapper/cryptroot"
   if cryptsetup isLuks "$CRYPTROOT" 2>/dev/null; then
     [[ "$OPEN_LUKS" == "yes" ]] && open_luks "$CRYPTROOT" "cryptroot"
@@ -131,8 +125,7 @@ main() {
   mkdir -p "$MNT"
   info "Mounting root subvolumes..."
   mount_subvol "$ROOTDEV" @ "$MNT"
-  # separate encrypted home overrides root's @home — don't stack mounts
-  # (duplicates confuse nixos-generate-config)
+  # crypthome overrides root @home - do not stack (confuses generate-config)
   if [[ -z "$CRYPTHOME" ]]; then
     mount_subvol "$ROOTDEV" @home "$MNT/home"
   fi
@@ -140,11 +133,10 @@ main() {
   mount_subvol "$ROOTDEV" @log "$MNT/var/log"
   mount_subvol "$ROOTDEV" @nix "$MNT/nix"
 
-  # Boot (ESP at /efi — UKI layout, matches the hosts' mountpoints)
   mkdir -p "$MNT/efi"
   mount "$ESP" "$MNT/efi"
   ok "Mounted ESP -> $MNT/efi"
-  # nixos-install expects an EFI dir on the ESP (case-sensitive vfat)
+  # nixos-install expects EFI dir (case-sensitive vfat)
   mkdir -p "$MNT/efi/EFI"
 
   if [[ -n "$CRYPTHOME" ]]; then
@@ -159,7 +151,7 @@ main() {
     mount_subvol /dev/mapper/cryptdata libvirt "$MNT/var/lib/libvirt"
   fi
 
-  # encrypted + plain; tolerate already-active swap (nonzero exit)
+  # tolerate already-active swap
   if [[ -n "$CRYPTSWAP" ]]; then
     if grep -qs "cryptswap" /proc/swaps; then
       ok "Swap already on /dev/mapper/cryptswap"
@@ -184,7 +176,6 @@ main() {
   findmnt -R "$MNT"
 }
 
-# ─── Umount + close LUKS ─────────────────────────────────────────────
 unmount_close() {
   info "Unmounting $MNT..."
   umount -R "$MNT" 2>/dev/null && ok "Unmounted." || info "Already unmounted or busy."
@@ -199,7 +190,6 @@ unmount_close() {
   done
 }
 
-# ─── Cleanup on exit ─────────────────────────────────────────────────
 cleanup() {
   if [[ "$CLOSE_ON_EXIT" == "yes" ]]; then
     unmount_close

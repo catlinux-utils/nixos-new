@@ -1,8 +1,3 @@
-// rounded group box: lays its children out in a centered row inside a
-// slightly rounded outline — border only, no fill (the bar background
-// shows through); `interactive` boxes get a faint tint fill on hover
-// (same treatment as the workspace pills). `tint` colors the border
-// (and the hover fill).
 import ".."
 import QtQuick
 import QtQuick.Layouts

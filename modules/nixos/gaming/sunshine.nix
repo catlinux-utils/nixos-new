@@ -1,6 +1,4 @@
-# Self-hosted game-stream host for Moonlight clients. Upstream runs it as a
-# user service on graphical-session.target (uwsm activates that on Hyprland),
-# derives the firewall ports from settings.port and publishes via avahi.
+# LAN streaming is the point
 {
   lib,
   config,

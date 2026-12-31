@@ -1,6 +1,4 @@
-# Drawing-tablet driver: udev rules + user service on graphical-session.target;
-# upstream blacklists the conflicting hid-uclogic/wacom kernel modules and
-# defaults daemon.enable to true.
+# upstream blacklists conflicting wacom/hid-uclogic modules
 {
   lib,
   config,

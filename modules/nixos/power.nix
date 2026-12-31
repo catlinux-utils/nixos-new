@@ -1,7 +1,4 @@
-# Power-management governors — pick at most one; the assertion below covers all
-# three (upstream only asserts power-profiles-daemon vs the other two, not
-# tlp-vs-auto-cpufreq). GNOME hosts mkDefault ppd on — flipping tlp/auto-cpufreq
-# there collides with that default; disable it or stay on ppd.
+# pick at most one; GNOME mkDefaults ppd - tlp/auto-cpufreq collide with it
 {
   lib,
   config,
@@ -17,8 +14,7 @@
 
     thermald.enable = lib.mkEnableOption "thermald, the (Intel) temperature management daemon";
 
-    # 26.05 renamed the flat lidSwitch option to
-    # services.logind.settings.Login.HandleLidSwitch (extraConfig gone)
+    # 26.05 name: services.logind.settings.Login.HandleLidSwitch
     lidSwitch = lib.mkOption {
       type = lib.types.nullOr (
         lib.types.enum [

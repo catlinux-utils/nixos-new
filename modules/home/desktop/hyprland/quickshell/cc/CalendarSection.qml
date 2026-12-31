@@ -1,5 +1,3 @@
-// command center: calendar card — month navigation, weekday header and a
-// 42-cell Monday-first month grid; own clock + month state
 import QtQuick
 import QtQuick.Layouts
 import Quickshell

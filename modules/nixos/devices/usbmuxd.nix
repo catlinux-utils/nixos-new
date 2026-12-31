@@ -1,5 +1,3 @@
-# iPhone/iPad over USB: the usbmuxd multiplexing daemon (udev rule + system
-# user/group upstream) plus libimobiledevice's pairing CLI (idevicepair).
 {
   lib,
   config,

@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
-# nixos-format-part — format selected partitions in-place (no repartitioning)
-# Run as root on target machine. Choose partitions, FS, encryption, subvolumes per partition.
+# run as root; see --help
 
 set -euo pipefail
 
-# ─── Config ──────────────────────────────────────────────────────────
 DISK=""
-INTERACTIVE="no"       # yes = interactive partition selection (default if no -p)
-AUTO_YES="no"          # yes = skip confirmations
+INTERACTIVE="no"
+AUTO_YES="no"
 
-# ─── Pretty ──────────────────────────────────────────────────────────
+declare -A PART_PATH PART_LABEL PART_FS PART_CRYPT PART_CRYPT_LABEL PART_SUBVOLS PART_MOUNT
+
 RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'; BLU='\033[0;34m'; NC='\033[0m'
 info() { echo -e "${BLU}[info]${NC} $*"; }
 ok()   { echo -e "${GRN}[ok]${NC}  $*"; }
 warn() { echo -e "${YEL}[warn]${NC} $*"; }
 err()  { echo -e "${RED}[err]${NC}  $*"; }
 
-# ─── Partition state ─────────────────────────────────────────────────
-declare -A PART_PATH      # label -> /dev/...
-declare -A PART_LABEL     # label -> label (identity)
-declare -A PART_FS        # label -> fs type
-declare -A PART_CRYPT     # label -> yes|no
-declare -A PART_CRYPT_LABEL # label -> LUKS label
-declare -A PART_SUBVOLS   # label -> "subvol1 subvol2 ..."
-declare -A PART_MOUNT     # label -> mountpoint (for subvol creation)
 
-# ─── Usage ───────────────────────────────────────────────────────────
 usage() {
   cat <<EOF
 Usage: nixos-format-part [options]
+
+Formats existing partitions without touching the partition table:
+creates filesystems (btrfs/ext4/xfs/vfat/swap), optionally LUKS2
+volumes underneath them, and btrfs subvolumes inside freshly made
+filesystems. Partitions are given explicitly with -p/-f, or picked
+interactively (default when no -p is given). Existing data on the
+formatted partitions is destroyed — run as root.
 
 Options:
   -d, --disk DEVICE       Disk to scan for partitions (e.g. /dev/nvme0n1)
@@ -63,7 +60,6 @@ Notes:
 EOF
 }
 
-# ─── Parse args ──────────────────────────────────────────────────────
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -108,8 +104,7 @@ parse_args() {
   done
 }
 
-# ─── Disk pick ───────────────────────────────────────────────────────
-# Auto-detect: the disk carrying an ESP (same heuristic as nixos-mount).
+# auto-detect: disk carrying an ESP
 pick_disk() {
   for d in $(lsblk -dno PATH -e 7,11); do
     if lsblk -rno PATH,PARTLABEL "$d" 2>/dev/null | awk '$2=="ESP"' | grep -q .; then
@@ -124,9 +119,8 @@ pick_disk() {
   [[ -b "$DISK" ]] || { err "Not a block device: $DISK"; exit 1; }
 }
 
-# ─── Interactive selection ───────────────────────────────────────────
 select_partitions_interactive() {
-  # prompts read stdin; a closed/piped stdin would spin the select loops
+  # closed/piped stdin would spin the selects - abort instead
   [[ -t 0 ]] || { err "Interactive selection needs a terminal (pass -p for non-interactive)."; exit 1; }
   [[ -z "$DISK" ]] && pick_disk
   [[ -b "$DISK" ]] || { err "Not a block device: $DISK"; exit 1; }
@@ -201,7 +195,6 @@ select_partitions_interactive() {
   done
 }
 
-# ─── Validation ──────────────────────────────────────────────────────
 validate_config() {
   [[ ${#PART_PATH[@]} -eq 0 ]] && { err "No partitions configured."; exit 1; }
 
@@ -244,7 +237,6 @@ confirm_proceed() {
   [[ "$ans" == "YES" ]] || { info "Aborted."; exit 0; }
 }
 
-# ─── Formatting ──────────────────────────────────────────────────────
 format_partition() {
   local label="$1"
   local path="${PART_PATH[$label]}"
@@ -312,11 +304,9 @@ format_partition() {
   ok "$label done."
 }
 
-# ─── Main ────────────────────────────────────────────────────────────
 main() {
   parse_args "$@"
   [[ $EUID -ne 0 ]] && { err "Run as root (sudo)."; exit 1; }
-  # interactive selection is the default when no partitions were given via -p
   [[ ${#PART_PATH[@]} -eq 0 ]] && INTERACTIVE="yes"
   [[ "$INTERACTIVE" == "yes" ]] && select_partitions_interactive
   validate_config

@@ -1,6 +1,3 @@
-// command center: quick actions — screenshot, lock, caffeine (idle
-// inhibit), btop. The caffeine state lives in the AppState singleton (the
-// bar surface holds the Wayland idle-inhibit); the processes are owned here.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -24,8 +21,7 @@ CcSection {
         running: false
     }
 
-    // own btop launcher — pidof guard keeps it from doubling with the
-    // resources segment's
+    // pidof guard against doubling with the resources segment
     Process {
         id: btop
 
@@ -49,7 +45,6 @@ CcSection {
             onActivate: () => ccLock.running = true
         }
 
-        // caffeine: filled cup + accent while inhibiting
         CcButton {
             glyph: AppState.idleInhibited ? "󰅶" : "󰅵"
             active: AppState.idleInhibited

@@ -5,27 +5,17 @@ description: Bring this repo's markdown docs back in sync after a change. Use at
 
 # Sync the docs
 
-Six files, each with one job. Keep every file self-contained enough that a fresh session can
-orient without conversation history.
+| File | Owns |
+|---|---|
+| PLAN.md | open work + decisions (landed = one line, no history prose) |
+| TODO.md | only currently actionable items |
+| docs/ARCHITECTURE.md | how the config fits together |
+| docs/OPTIONS.md | complete `cfg.*` reference + per-host matrix |
+| AGENTS.md | conventions & recipes (update only when a convention changed) |
+| README.md | overview, host table, usage commands |
 
-| File | Owns | After a change |
-|---|---|---|
-| PLAN.md | source of truth for what to do | tick finished checkboxes; never delete phases or decisions |
-| TODO.md | only currently actionable items | drop what's done, add new next actions (e.g. validation on a Nix machine) |
-| docs/ARCHITECTURE.md | how the config fits together | folder-scheme or data-flow changes → relevant sections; option-tree changes → point at OPTIONS.md |
-| docs/OPTIONS.md | the complete `cfg.*` reference (types, defaults, per-host matrix) | options added/renamed/removed → update rows; host wiring flips → update the matrix |
-| AGENTS.md | conventions & recipes for agents | update only when a convention itself changed (namespace, pins, new patterns) — same change, not later |
-| README.md | project overview | host table + usage commands |
-
-## Procedure
-
-1. List what actually changed (git status/diff if unclear) — features, options, hosts, folders,
-   conventions.
-2. For each of the six files, check whether its "owns" column is affected; update only those.
-3. Grep the changed feature/option name across all six files to catch stale mentions (e.g. an
-   option listed in OPTIONS.md but renamed in the module).
-4. Check the status lines: PLAN.md's header status and ARCHITECTURE.md's status note describe
-   the current phase and validation state — update them if this change moved either.
-5. Write for a fresh session: no references to "the conversation", no unexplained codenames.
-   Someone reading PLAN.md → AGENTS.md → ARCHITECTURE.md should be able to continue without
-   this session's history.
+1. List what changed (`git status`/diff) — features, options, hosts, conventions.
+2. Update only the files whose job is affected; grep the changed
+   feature/option name across all six to catch stale mentions.
+3. Current state only: no dated changelogs, no "this session" references —
+   a fresh reader goes PLAN → AGENTS → ARCHITECTURE without session history.

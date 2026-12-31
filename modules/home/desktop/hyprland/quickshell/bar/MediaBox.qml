@@ -1,4 +1,3 @@
-// Media (MPRIS) pill — hidden entirely when nothing is playing
 import QtQuick
 import QtQuick.Layouts
 import ".."

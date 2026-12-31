@@ -3,15 +3,11 @@
   ...
 }:
 let
-  # Home switches default ON — hosts opt OUT. mkEnableOption defaults to false,
-  # so the `//` override is the one deviation from the system-side convention.
+  # home switches default ON (mkEnableOption overridden) - hosts opt out
   mkEnable = description: lib.mkEnableOption description // { default = true; };
 in
 {
-  # Home-manager feature options, declared in the NixOS tree so hosts set every
-  # knob under the single cfg.* namespace; home modules are option-less and read
-  # these via osConfig.cfg.home.*. Most default true (hosts opt OUT) and gate on
-  # cfg.desktop.enable home-side, so headless hosts stay clean.
+  # declared here so hosts set everything under cfg.*
   options.cfg.home = {
     shell.enable = mkEnable "zsh + catlinux theme + modern CLI tools";
 
@@ -51,7 +47,6 @@ in
 
     obs.enable = lib.mkEnableOption "OBS Studio — opt-in screen recording";
 
-    # desktop app bundles — droppable per host; the installer ISO turns all off
     vscode.enable = mkEnable "VS Code with the profile's settings and extensions";
 
     desktopApps.enable = mkEnable "nemo-with-extensions and gparted (Pinta lives in pinta.enable)";

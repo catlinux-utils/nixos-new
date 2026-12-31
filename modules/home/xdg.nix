@@ -23,8 +23,7 @@
 
       mimeApps = {
         enable = true;
-        # nvim.desktop comes from cli/neovim.nix (independently flippable) —
-        # gate so defaults don't dangle without it
+        # gate: nvim.desktop may not exist
         defaultApplications = lib.mkIf osConfig.cfg.home.neovim.enable {
           "text/plain" = [ "nvim.desktop" ];
           "text/markdown" = [ "nvim.desktop" ];

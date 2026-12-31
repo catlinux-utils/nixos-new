@@ -22,16 +22,12 @@
 
   config = lib.mkIf config.cfg.boot.enable {
     boot.loader = {
-      # systemd-boot is the fallback loader; boot.secureBoot (lanzaboote)
-      # forces it off for its signed variant
       systemd-boot = {
         enable = true;
-        # belt-and-suspenders alongside `nh clean`
         configurationLimit = 10;
       };
       efi = {
         canTouchEfiVariables = true;
-        # ESP at /efi — UKIs land in /efi/EFI/Linux
         efiSysMountPoint = "/efi";
       };
     };

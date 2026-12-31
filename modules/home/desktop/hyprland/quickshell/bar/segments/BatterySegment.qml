@@ -1,5 +1,3 @@
-// Battery segment — resolves the first /sys/class/power_supply/BAT* with a
-// capacity file once, then polls every 15 s. Hidden when no battery exists.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io

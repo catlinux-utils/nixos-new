@@ -8,7 +8,7 @@
     lib.mkEnableOption "systemd-resolved with DNS-over-TLS (Cloudflare upstreams)";
 
   config = lib.mkIf config.cfg.networking.resolved.enable {
-    # DoT upstreams — the #suffix is the TLS SNI each server expects
+    # suffix = TLS SNI per server
     networking.nameservers = [
       "1.1.1.1#one.one.one.one"
       "1.0.0.1#one.one.one.one"
@@ -21,9 +21,7 @@
       settings.Resolve = {
         DNSOverTLS = true;
         LLMNR = false;
-        # .local resolution runs through avahi (nssmdns4), not resolved
         MulticastDNS = false;
-        # NOTE: wake me up in 20 years when DNSSEC is at least partially working
         DNSSEC = false;
         FallbackDNS = [
           "1.1.1.1"

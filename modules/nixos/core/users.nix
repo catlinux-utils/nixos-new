@@ -30,7 +30,7 @@
   };
 
   config = {
-    # so the login shell below is a valid /etc/shells entry
+    # must be a valid /etc/shells entry
     programs.zsh.enable = true;
 
     users.users.${config.cfg.user.name} = {
@@ -38,8 +38,7 @@
       description = config.cfg.user.fullName;
       extraGroups = [ "wheel" ];
       shell = pkgs.zsh;
-      # mkDefault: upstream installation-device.nix (imported by the installer
-      # host) sets "" for its passwordless `nixos` user and must win here
+      # mkDefault: installer's empty password must win
       initialPassword = lib.mkIf (config.cfg.user.initialPassword != null) (
         lib.mkDefault config.cfg.user.initialPassword
       );

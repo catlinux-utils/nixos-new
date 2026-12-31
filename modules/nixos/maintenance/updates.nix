@@ -1,6 +1,3 @@
-# Phase 6 — scheduled auto-updates via upstream system.autoUpgrade. Dormant
-# (the manual-nh-vs-auto trade-off is left to each host); flake-aware, pulls
-# this repo from cfg.nh.flakeDir.
 {
   lib,
   config,
@@ -36,7 +33,6 @@
     system.autoUpgrade = {
       enable = true;
       flake = toString config.cfg.nh.flakeDir;
-      # flake mode: no channel mechanism (nix.nix keeps channels off anyway)
       upgrade = false;
       inherit (config.cfg.updates)
         dates
@@ -45,6 +41,5 @@
         ;
     };
 
-    # nix.gc.automatic stays off — nh.clean owns garbage collection
   };
 }

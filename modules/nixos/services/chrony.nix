@@ -1,7 +1,4 @@
-# Chrony time sync — replaces systemd-timesyncd (the upstream module
-# mkForce-disables timesyncd itself). NTS (authenticated NTP) on by default,
-# pointed at Cloudflare's NTS-capable servers — the default
-# networking.timeServers pool speaks plain NTP only and breaks NTS.
+# default NTP pool breaks NTS - point at Cloudflare NTS instead
 {
   lib,
   config,

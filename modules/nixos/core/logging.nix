@@ -2,8 +2,7 @@
   ...
 }:
 {
-  # Always on: an unbounded journal is a silent disk-filler, so every host
-  # persists the journal across reboots with a hard size cap.
+  # always on: unbounded journal silently fills the disk
   services.journald = {
     storage = "persistent";
     extraConfig = ''

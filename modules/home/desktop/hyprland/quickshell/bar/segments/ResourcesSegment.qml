@@ -1,6 +1,3 @@
-// CPU / memory / temperature segment — /sys + /proc polled on timers;
-// temperature hidden when no CPU sensor resolves (VMs, some desktops).
-// Click opens btop.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -38,9 +35,7 @@ Item {
         path: resourcesSegment.tempPath
     }
 
-    // resolve the CPU sensor once — zone0 is often acpitz or the wifi card,
-    // so match the sensor by its type/name instead of taking the first file;
-    // no match leaves tempPath empty and the temperature readout hidden
+    // match sensor by name: zone0 is often acpitz/wifi, not the CPU
     Process {
         id: tempResolve
 
@@ -54,8 +49,7 @@ Item {
         }
     }
 
-    // shared with the command center's quick actions: pidof guard keeps a
-    // second instance from spawning
+    // pidof guard against a second btop (also in QuickActions)
     Process {
         id: btop
 
@@ -151,8 +145,6 @@ Item {
             color: Utils.memColor(resourcesSegment.memUsage)
         }
 
-        // temperature — hidden when no CPU sensor resolved (VMs, some
-        // desktops)
         MiniSeparator {
             visible: resourcesSegment.tempPath !== ""
         }

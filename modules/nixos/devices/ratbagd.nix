@@ -1,5 +1,4 @@
-# Gaming-mouse configuration: ratbagd daemon + the piper GUI.
-# Upstream renamed the module: services.ratbagd.enable (was services.ratbag.enable).
+# upstream renamed services.ratbag -> services.ratbagd
 {
   lib,
   config,

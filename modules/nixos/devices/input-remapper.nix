@@ -1,6 +1,4 @@
-# Keyboard/button remapping daemon (system service) + GTK GUI (same package).
-# Upstream keeps enableUdevRules off by default (known hotplug issue) —
-# plugged-in devices still work.
+# upstream keeps udev rules off (hotplug issue); devices still work
 {
   lib,
   config,

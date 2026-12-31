@@ -6,15 +6,12 @@
 }:
 {
   config = lib.mkIf (osConfig.cfg.desktop.hyprland.enable && osConfig.cfg.home.hyprland.lock) {
-    # idle daemon: dim at 2.5 min, lock at 5, dpms off at 5.5, suspend at 15
     services.hypridle = {
       enable = true;
-      # uwsm activates graphical-session.target directly (HM's own
-      # hyprland-session.target stays off — see session.nix)
       systemdTarget = "graphical-session.target";
       settings = {
         general = {
-          # pidof guard so repeated idle/sleep events don't stack lockers
+          # pidof guard: repeated events must not stack lockers
           lock_cmd = "pidof hyprlock || hyprlock";
           before_sleep_cmd = "loginctl lock-session";
           after_sleep_cmd = "hyprctl dispatch dpms on";
@@ -24,7 +21,7 @@
         listener = [
           {
             timeout = 150;
-            on-timeout = "brightnessctl -s set 10"; # avoid 0 on OLED panels
+            on-timeout = "brightnessctl -s set 10";
             on-resume = "brightnessctl -r";
           }
           {
@@ -49,7 +46,6 @@
       };
     };
 
-    # backlight control for the dim/restore listeners
     home.packages = [ pkgs.brightnessctl ];
   };
 }

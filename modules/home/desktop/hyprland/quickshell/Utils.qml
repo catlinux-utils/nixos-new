@@ -2,12 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Pure helpers shared by shell.qml and the extracted components: icon
-// glyphs, status colors, time/calendar formatting. Colors come from Theme;
-// no state lives here.
 Singleton {
-    // status colors: warning values shift to accentAlt (col11), critical ones
-    // to urgent (the matugen error color) — icon and value shift together
     function tempColor(t) {
         return t >= 85 ? Theme.colUrgent : (t >= 70 ? Theme.col11 : Theme.col14);
     }
@@ -26,8 +21,6 @@ Singleton {
         return p <= 15 ? Theme.colUrgent : (p <= 30 ? Theme.col11 : Theme.col14);
     }
 
-    // icon follows the charge level (md-battery_10..90), shows a bolt while
-    // charging and md-battery_alert when critical
     function batteryIcon(p, charging) {
         if (charging)
             return "󰂄";
@@ -54,8 +47,6 @@ Singleton {
         return "󰂎";
     }
 
-    // volume follows the sink state: md-volume_off when muted, otherwise
-    // md-volume_high/medium/low stepped by level
     function volumeIcon(muted, v) {
         if (muted)
             return "󰖁";
@@ -66,13 +57,10 @@ Singleton {
         return "󰕿";
     }
 
-    // md-microphone / md-microphone_off for the default source state
     function micIcon(muted) {
         return muted ? "󰍭" : "󰍬";
     }
 
-    // load steps the glyph up with severity: cpu moves to md-speedometer on
-    // warning and md-alert on critical; memory switches to md-alert on critical
     function cpuIcon(u) {
         if (u >= 85)
             return "󰀦";
@@ -87,7 +75,6 @@ Singleton {
         return "󰍛";
     }
 
-    // temperature steps up md-thermometer -> md-thermometer_high -> md-thermometer_alert
     function tempIcon(t) {
         if (t >= 85)
             return "󰸁";
@@ -104,7 +91,6 @@ Singleton {
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
 
-    // 42-cell Monday-first month grid, neighbouring months dimmed
     function calendarCells(d) {
         var cells = [];
         var offset = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7;

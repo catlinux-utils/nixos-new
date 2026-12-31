@@ -10,16 +10,11 @@ let
   cacheDir = "${homeDir}/.cache/theming";
   stateDir = "${homeDir}/.local/state/theming";
   current = "${stateDir}/current";
-  # scheme-fidelity keeps the wallpaper's hue (default tonal-spot washes it
-  # gray-blue); --prefer saturation avoids the interactive prompt (no TTY).
-  # The kitty template leaves ANSI slots unset so kitty's vivid defaults survive.
+  # fidelity + --prefer: keeps hue, avoids interactive color prompt (no TTY)
   matugenFlags = "-m dark -t scheme-fidelity --prefer saturation";
 in
 {
-  # Runtime theming: matugen renders the vendored templates from the running
-  # wallpaper (waypaper picks). Generated files live outside HM management —
-  # store symlinks can't be overwritten at runtime: state/theming/current,
-  # cache/theming/*, plus gtk css/kvantum into ~/.config paths HM doesn't own.
+  # generated files outside HM (store symlinks cannot be overwritten at runtime)
   config =
     lib.mkIf
       (
@@ -32,9 +27,7 @@ in
           pkgs.unstable.matugen
           pkgs.waypaper
           pkgs.libnotify # notify-send for wallswitch failure reports (mako displays)
-          # wallswitch: copy to state slot, restart hyprpaper (no IPC switch —
-          # protocol-incompatible pins), re-render palette. Logs + notify-send
-          # (waypaper spawns detached); fail-soft per step.
+          # wallswitch: copy, restart hyprpaper (pins protocol-incompatible, no IPC), re-render; fail-soft per step
           (pkgs.writeShellScriptBin "wallswitch" ''
             set -eu
             log="${cacheDir}/wallswitch.log"
@@ -46,10 +39,10 @@ in
               exit 1
             fi
             echo "[$(date +%T)] switching to $1" >> "$log"
-            # -f/chmod: cp inherits the store path's r--r--r-- mode — keep the copy writable
+            # cp inherits store mode: keep copy writable
             cp -f -- "$1" ${current} || { echo "[$(date +%T)] error: cp failed" >> "$log"; note "copy failed"; exit 1; }
             chmod 600 ${current}
-            # retry: a restart races a still-in-flight previous stop job (systemd rejects it)
+            # retry: restart can race previous stop job
             ok=""
             for attempt in 1 2 3 4 5; do
               if systemctl --user restart hyprpaper.service; then
@@ -74,7 +67,6 @@ in
           '')
         ];
 
-        # shipped wallpapers for the waypaper picker (read-only store symlinks; picking copies)
         home.file = lib.listToAttrs (
           map (p: {
             name = "Pictures/Wallpapers/${baseNameOf p}";
@@ -108,7 +100,6 @@ in
           input_path = "${./templates/hyprlock-colors.conf.tmpl}"
           output_path = "${cacheDir}/hyprlock-colors.conf"
 
-          # zsh prompt colors (catlinux theme sources them with hardcoded fallbacks)
           [templates.zsh]
           input_path = "${./templates/zsh-colors.conf.tmpl}"
           output_path = "${cacheDir}/zsh-colors.conf"
@@ -121,16 +112,12 @@ in
           input_path = "${./templates/gtk.css.tmpl}"
           output_path = "${homeDir}/.config/gtk-4.0/gtk.css"
 
-          # kvantum for qt apps (qt5ct/qt6ct pick the style; kvconfig pointer in theming.nix)
           [templates.kvantum]
           input_path = "${./templates/kvantum-colors.kvconfig.tmpl}"
           output_path = "${homeDir}/.config/Kvantum/matugen/matugen.kvconfig"
         '';
 
-        # backend = none + post_command: wallswitch is the only switcher,
-        # waypaper just picks. use_xdg_state must stay OFF (read_state()
-        # overrides the folder from a nonexistent state.ini → empty picker).
-        # waypaper rewriting this HM-managed file is harmless.
+        # use_xdg_state must stay OFF (breaks the picker)
         xdg.configFile."waypaper/config.ini".text = ''
           [Settings]
           folder = ${homeDir}/Pictures/Wallpapers
@@ -140,8 +127,7 @@ in
           zen_mode = true
         '';
 
-        # login oneshot: copies the default wallpaper to the state slot exactly
-        # once, then the state copy is authoritative (deleting it re-seeds)
+        # seeds state copy once; deleting it re-seeds
         systemd.user.services.matugen-palette = {
           Unit = {
             Description = "matugen palette from the running wallpaper";
@@ -152,20 +138,15 @@ in
             Type = "oneshot";
             ExecStart = pkgs.writeShellScript "matugen-palette-start" ''
               mkdir -p ${stateDir} ${cacheDir} ${homeDir}/.config/Kvantum/matugen
-              # install -m, not cp: cp would reproduce the store path's
-              # r--r--r-- mode, making every later wallswitch cp fail
+              # install -m, not cp (store mode would break later copies)
               [ -f ${current} ] || install -m 600 ${osConfig.cfg.home.theming.wallpaper} ${current}
-              # --prefer: matugen 4.x asks interactively when an image yields
-              # several dominant colors — no TTY here, it would die
               exec ${pkgs.unstable.matugen}/bin/matugen image ${current} ${matugenFlags}
             '';
           };
           Install.WantedBy = [ "graphical-session.target" ];
         };
 
-        # the bar reads the generated palette; quickshell.service only exists
-        # on hyprland (quickshell.nix) — gate the whole unit so GNOME hosts
-        # don't get an empty quickshell.service
+        # gate: no quickshell.service on non-hyprland hosts
         systemd.user.services.quickshell = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
           Unit.After = [ "matugen-palette.service" ];
         };

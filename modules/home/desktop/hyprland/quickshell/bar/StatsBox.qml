@@ -1,5 +1,3 @@
-// Stats box — volume, microphone, battery and resources share one pill;
-// separators hide with the segment before them
 import QtQuick
 import "../ui"
 import "segments"

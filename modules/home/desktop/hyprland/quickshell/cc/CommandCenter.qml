@@ -1,6 +1,3 @@
-// The command center panel — media, volume, brightness, quick actions,
-// calendar — anchored under the clock on the screen whose clock was
-// clicked. Hover-dismiss bookkeeping lives in AppState.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -60,13 +57,11 @@ Variants {
 
                 spacing: 10
 
-                // ── media ──
                 MediaSection {
                     visible: AppState.activePlayer !== null
                     player: AppState.activePlayer
                 }
 
-                // ── volume + brightness ──
                 CcSection {
                     VolumeControls { }
 
@@ -74,10 +69,8 @@ Variants {
 
                 }
 
-                // ── quick actions ──
                 QuickActions { }
 
-                // ── calendar ──
                 CalendarSection { }
 
             }

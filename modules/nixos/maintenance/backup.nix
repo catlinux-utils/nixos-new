@@ -31,9 +31,7 @@
   };
 
   config = {
-    # service wiring, timers, assertions are upstream's; empty job sets produce
-    # no units, so a host opts in simply by defining jobs (credentials must be
-    # sops-encrypted files)
+    # empty jobs = no units; credentials via sops files only
     services.restic.backups = config.cfg.backup.restic.jobs;
 
     services.borgbackup.jobs = config.cfg.backup.borg.jobs;

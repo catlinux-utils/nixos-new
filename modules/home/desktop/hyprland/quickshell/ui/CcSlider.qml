@@ -1,4 +1,3 @@
-// themed slider: thin accent track over a dim groove, round handle
 import ".."
 import QtQuick
 import QtQuick.Controls

@@ -1,6 +1,3 @@
-# Upstream wires the rest: the sshd jail attaches when services.openssh.enable
-# (cfg.ssh.enable), the DEFAULT jail reads the journal, the banaction follows
-# networking.nftables.
 {
   lib,
   config,
@@ -24,7 +21,6 @@
     services.fail2ban = {
       enable = true;
       inherit (config.cfg.fail2ban) ignoreIP;
-      # repeat offenders get exponentially longer bans (upstream multipliers)
       bantime-increment.enable = true;
     };
   };

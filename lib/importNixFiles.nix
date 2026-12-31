@@ -1,4 +1,3 @@
-# Curried: (import ../../lib/importNixFiles.nix) lib ./.   — called from a default.nix
 lib: dir:
 map (path: import path) (
   lib.filter (

@@ -19,11 +19,9 @@
     hardware.steam-hardware.enable = true;
     programs.gamemode.enable = true;
 
-    # NixOS dropped the programs.mangohud module in 26.05; the package plus
-    # `mangohud %command%` is all Steam needs (HM-side config can come later)
+    # no programs.mangohud module in 26.05: package + %command% prefix
     environment.systemPackages = [ pkgs.mangohud ];
 
-    # Xbox Bluetooth controllers
     hardware.xpadneo.enable = true;
   };
 }

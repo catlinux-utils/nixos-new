@@ -1,6 +1,3 @@
-// The bar window — one PanelWindow per screen composing the clusters:
-// workspaces (left) | spacer | media, stats, tray, clock (right). Every
-// cluster sits in a pill-shaped BarBox with a contrasting 1px border.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -32,13 +29,9 @@ Variants {
             right: 0
         }
 
-        // identifies the bar in `hyprctl layers` so the command center
-        // can anchor to its real (possibly stacked) position
+        // layer namespace: command center anchors to this surface
         WlrLayershell.namespace: "quickshell:bar"
 
-        // caffeine: inhibit on the bar surface itself — it is always
-        // mapped, so the compositor honors the inhibit whenever
-        // idleInhibited is on
         IdleInhibitor {
             window: barWindow
             enabled: AppState.idleInhibited
@@ -54,7 +47,6 @@ Variants {
 
                 Workspaces { }
 
-                // ── right cluster ──
                 Item {
                     Layout.fillWidth: true
                 }

@@ -1,5 +1,3 @@
-// command center: volume row — mute button, slider, percentage readout;
-// hidden when no default sink exists
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
@@ -32,7 +30,7 @@ RowLayout {
         from: 0
         to: 1
         stepSize: 0.01
-        wheelEnabled: true // scroll to step
+        wheelEnabled: true
         value: volSlider.pressed ? volSlider.value : (volumeControls.sinkAudio?.volume ?? 0)
         onMoved: {
             if (volumeControls.sinkAudio)

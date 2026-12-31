@@ -12,27 +12,16 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: appState
 
-    // idle inhibitor ("caffeine"), toggled from the command center's quick
-    // actions: while on, the bar surface holds a Wayland idle-inhibit so the
-    // compositor never reports idle and hypridle's dim/lock/dpms/suspend
-    // listeners stay quiet — no external process, no dbus dance
+    // caffeine: bar surface idle-inhibits while on
     property bool idleInhibited: false
 
-    // ── command center (toggled by clicking the clock) ──
-    // A small Overlay-layer panel under the clock with media controls, volume
-    // and brightness sliders, quick actions and a month calendar. `ccScreen`
-    // keeps it on the monitor whose clock was clicked; hovering off it (and the
-    // clock) dismisses it, clicks outside it never land on the popup at all.
+    // command center state: screen it opened on + hover-dismiss
     property bool ccOpen: false
-    // hover-dismiss: the popup stays open while the pointer is over the popup
-    // itself or the clock; a short grace timer closes it once it's over neither
+    // hover-dismiss: stays open over popup/clock, grace timer after
     property bool ccHoverPopup: false
     property bool ccHoverClock: false
     property var ccScreen: null
-    // y offset of the bar surface per output, read from Hyprland's layer
-    // list when the command center opens — with a second (test) bar stacked
-    // above, the bar does not sit at y=0 and the popup must anchor below its
-    // real position. Our bar is identified by its layer namespace.
+    // bar y-offset per output (stacked bars sit above y=0)
     property var barTops: ({})
 
     function toggleCc(screen) {
@@ -42,14 +31,12 @@ Singleton {
             return ;
         }
         appState.ccScreen = screen;
-        appState.activePlayer?.positionChanged(); // refresh the position binding now, not at the first tick
+        appState.activePlayer?.positionChanged();
         appState.ccOpen = true;
     }
 
-    // media comes from MPRIS (event-driven); prefer a playing player, else the first
     readonly property MprisPlayer activePlayer: Mpris.players.values.find((p) => p.isPlaying) ?? Mpris.players.values[0] ?? null
 
-    // command center: locate the bar's layer surface per output
     Process {
         id: layerQuery
 
@@ -75,10 +62,7 @@ Singleton {
 
     }
 
-    // MprisPlayer.position is not reactive — reading it is always current but
-    // bindings only refresh when positionChanged fires (players emit it on
-    // seeks, not continuously). Re-emit it on a fast tick while the command
-    // center is open and a track is playing so the progress row moves.
+    // position is not reactive: re-emit on a tick while cc open + playing
     Timer {
         interval: 500
         running: appState.ccOpen && appState.activePlayer !== null && appState.activePlayer.isPlaying
@@ -87,8 +71,6 @@ Singleton {
         onTriggered: appState.activePlayer.positionChanged()
     }
 
-    // tracked once — the bar's volume/mic segments and the command-center
-    // sliders read the default sink/source through it
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
     }

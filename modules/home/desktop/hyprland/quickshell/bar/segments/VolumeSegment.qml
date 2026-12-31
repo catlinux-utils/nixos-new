@@ -1,5 +1,3 @@
-// Volume segment — click toggles mute, middle-click opens pavucontrol,
-// wheel steps 1%. Hidden when no output device exists (VM without audio).
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -12,7 +10,6 @@ Item {
 
     readonly property PwNode defaultSink: Pipewire.defaultAudioSink
 
-    // no output device (VM without audio) — hide the segment
     visible: defaultSink !== null
     Layout.fillHeight: true
     Layout.preferredWidth: volumeRow.implicitWidth
@@ -57,7 +54,6 @@ Item {
         onWheel: (wheel) => {
             if (!volumeSegment.defaultSink?.audio)
                 return ;
-            // 1%
             let step = 0.01;
             let vol = volumeSegment.defaultSink.audio.volume;
             let newVol;

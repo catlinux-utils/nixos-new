@@ -4,19 +4,11 @@ import Quickshell.Io
 import QtQuick
 
 Singleton {
-  // Runtime palette from matugen (modules/home/palette.nix): the bar recolors
-  // live when the wallpaper changes. When ~/.cache/theming/palette.json is
-  // missing or invalid the hand-tuned fallbacks below apply, so this file
-  // stays copyable to non-NixOS machines.
+  // matugen palette if present, else hand-tuned fallbacks below (copyable off-NixOS)
   property var palette: null
 
-  // ── layout metrics (shared by shell.qml and the extracted component files) ──
   property string fontFamily: "Noto Sans"
   property int fontSize: 12
-  property string iconFont: "JetBrainsMono Nerd Font" // same font as kitty/vscode/hyprlock
-  property int iconSize: 15                           // nerd-font glyphs, proportional to text
-  property int barHeight: 28                          // panel height (Hyprland reserves this)
-  property int pad: 4                                 // small inset at the bar edges
 
   FileView {
     id: paletteFile
@@ -67,6 +59,5 @@ Singleton {
   readonly property color col14: pick("accent", "#c7d1fb")
   readonly property color col15: pick("bright", "#edf0fc")
   readonly property color col16: pick("bright", "#dbe0f5")
-  // semantic status color (matugen error); used by bar widgets when a value goes critical
   readonly property color colUrgent: pick("urgent", "#f38ba8")
 }

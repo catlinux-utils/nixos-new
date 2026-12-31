@@ -1,4 +1,3 @@
-// right-aligned dim value readout next to a slider
 import ".."
 import QtQuick
 import QtQuick.Layouts

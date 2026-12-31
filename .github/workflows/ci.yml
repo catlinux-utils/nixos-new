@@ -21,9 +21,6 @@ jobs:
         run: nix eval --raw .#nixosConfigurations.installer.config.system.build.images.iso.drvPath
 
   build:
-    # real builds surface breakage that evaluation alone cannot; the
-    # toplevels mostly pull from the nixpkgs cache, so runners download and
-    # link rather than compile
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -4,8 +4,7 @@ result-*
 .zcode/
 *.swp
 
-# sops-nix (Phase 3): encrypted files (*.yaml) are committable; everything
-# else in secrets/ stays untracked — plaintext secrets are forbidden
+# secrets: only encrypted *.yaml committed - plaintext forbidden
 secrets/*
 !secrets/README.md
 !secrets/*.yaml

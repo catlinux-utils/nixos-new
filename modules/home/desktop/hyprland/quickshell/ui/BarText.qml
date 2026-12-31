@@ -1,4 +1,3 @@
-// bold value text, vertically centered
 import ".."
 import QtQuick
 import QtQuick.Layouts

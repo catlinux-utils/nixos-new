@@ -1,21 +1,13 @@
 # Options — the complete `cfg.*` reference
 
-Every knob a host can set, in one place. Options are declared in the NixOS module tree
-(`modules/nixos/**/*.nix`, grouped into category folders — folder membership is tree organisation
-only, options stay in the flat `cfg.*` tree; home-feature options in
-`modules/nixos/home-options.nix`) and hosts set
-them in their host entry (or a variant override module, see `hosts/desktop-lite.nix`) under the
-flat `cfg.*` tree.
+Every `cfg.*` knob a host can set. Declared in `modules/nixos/` (home-feature
+options in `modules/nixos/home-options.nix`); hosts set them in their host file.
+Re-derive: `grep -rn "options.cfg" modules/nixos/`.
 
-Conventions: feature switches are `lib.mkEnableOption` → **default off**; hosts flip them.
-Home-feature options default **on** unless noted (a sane user environment for free). Multi-word
-option segments are hyphenated only when they are the upstream package/service name verbatim
-(`nix-ld`, `nix-index`, `password-store`, `input-remapper`, `auto-cpufreq`, `uptime-kuma`,
-`yt-dlp`); constructed names stay camelCase (`desktopApps`, `prefetchTools`, `macRandomization`,
-`enable32Bit`). To re-derive this list: `grep -rn "options.cfg" modules/nixos/`. The installer ISO
-(`hosts/installer/default.nix`) consumes options too — Hyprland desktop + theming +
-NetworkManager/resolved, `cfg.boot` deliberately off (the ISO variant owns the loader) — but
-it's an image, so it isn't in the host matrices.
+Feature switches default **off**; home-feature options default **on** unless
+noted. Names hyphenated only when verbatim upstream (`nix-ld`, `yt-dlp`…),
+else camelCase ([AGENTS.md](../AGENTS.md) has the rule). The installer ISO
+consumes options too but is an image, so it isn't in the matrices.
 
 ## Always on (no switch)
 
@@ -34,9 +26,8 @@ These modules apply on every host — only their value options are configurable:
 
 Default off unless noted. "On" = hosts currently setting it.
 
-`desktop-lite` is not given its own column: it is `desktop` plus `hosts/desktop-lite.nix`, an
-override module that force-disables `gaming`, `ollama`, `kdeconnect`, `printing`, `geolocation`
-and `tailscale` (everything else, including home options and hardware, is identical).
+`desktop-lite` has no column: `desktop` + override force-disabling gaming,
+ollama, kdeconnect, printing, geolocation, tailscale.
 
 | Option | Turns on | desktop | laptop | server | wsl |
 |---|---|:---:|:---:|:---:|:---:|
@@ -142,17 +133,13 @@ One DE per host — an assertion makes two enabled DEs fail evaluation. DE modul
 
 ## Home options (`cfg.home.*`)
 
-Declared in `modules/nixos/home-options.nix`; the option-less modules in `modules/home/` gate on
-them via `osConfig`. All default **true** except where noted. Modules with **no option** ride
-system switches instead: `brave.nix`, `vscode.nix`, `desktop-apps.nix`, `theming.nix` and
-`mpv.nix` require `cfg.desktop.enable` (vscode configures settings/extensions declaratively;
-theming enables HM `dconf` and sets dark gtk (`adw-gtk3`) + qt (qt5ct/qt6ct + kvantum) for
-every desktop), `gaming.nix` on `cfg.gaming.enable`,
-`kdeconnect.nix` on `cfg.kdeconnect.enable`, `gnome.nix` on `cfg.desktop.gnome.enable`,
-`plasma.nix` on `cfg.desktop.plasma.enable` (also imports the plasma-manager HM module, inert
-without the switch), `syncthing-tray.nix` on `cfg.syncthing.enable` + `cfg.desktop.enable`,
-`palette.nix` on `cfg.desktop.enable` + `cfg.home.theming.enable` + a wallpaper being set, and
-the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
+Declared in `modules/nixos/home-options.nix`; home modules gate on them via
+`osConfig`. Default **true** except where noted. Modules with no option ride
+system switches: `brave`/`vscode`/`desktop-apps`/`theming`/`mpv` on
+`cfg.desktop.enable`, `gaming` on `cfg.gaming.enable`, `kdeconnect` on
+`cfg.kdeconnect.enable`, `gnome`/`plasma`/`hyprland/` on their DE switch,
+`syncthing-tray` on `cfg.syncthing.enable` + `cfg.desktop.enable`, `palette`
+on `cfg.desktop.enable` + `cfg.home.theming.enable` + a wallpaper set.
 
 | Option | Type, default | Effect |
 |---|---|---|
@@ -182,15 +169,13 @@ the `hyprland/` folder on `cfg.desktop.hyprland.enable`.
 | `cfg.home.theming.wallpaper` | nullOr path, `null` | install-time default wallpaper — seeds `~/.local/state/theming/current` exactly once (the state copy is authoritative afterwards; deleting it re-seeds); on Hyprland it also gates hyprpaper (which always loads the state file), elsewhere it only feeds the palette. Requires `theming.enable`. |
 | `cfg.home.hyprland.lock` | bool, on | hypridle + hyprlock screen-lock stack (idle auto-lock, SUPER+L, sleep lock); one toggle for the pair — hypridle's `lock_cmd` invokes hyprlock. Off also drops brightnessctl. Hyprland-only. Passwordless accounts (the installer's live `nixos` user) must turn this off: nothing unlocks hyprlock against an empty shadow hash. |
 
-The app bundles and CLI tails above can be dropped per host — the installer ISO turns off
-`vscode`, `mpv`, `pinta`, `yt-dlp` and `prefetchTools` for a slim live environment (browser,
-file manager and gparted stay useful during an install).
+Bundles can be dropped per host — the installer ISO turns off `vscode`,
+`mpv`, `pinta`, `yt-dlp`, `prefetchTools` (and `hyprland.lock`, below).
 
 ## Per-host values
 
-Identity/locale/git rows: `cfg.locale.*` and `cfg.home.git.*` are fleet defaults (core options /
-`hosts/common.nix`); `cfg.user.*` and `cfg.repo.remote` stay explicit because
-`scripts/nixos-copy-repo` parses them from the host file.
+`cfg.locale.*`/`cfg.home.git.*` are fleet defaults; `cfg.user.*`/
+`cfg.repo.remote` stay explicit (`nixos-copy-repo` parses the host file).
 
 | | desktop | laptop | server | wsl |
 |---|---|---|---|---|

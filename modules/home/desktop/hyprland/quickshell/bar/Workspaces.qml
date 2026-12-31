@@ -1,6 +1,3 @@
-// ── left bar cluster: workspaces ──
-// one shared pill behind the row; the buttons keep their own hover/active
-// pill inside it. Wheel over the pill cycles workspaces.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
@@ -10,10 +7,7 @@ import "../ui"
 Rectangle {
     id: workspaceContainer
 
-    // workspace pills: the bound 1..10 (Roman) always stay — SUPER+0..9
-    // switch to them even when empty — plus any extra workspace Hyprland
-    // knows (id > 10, e.g. created on another monitor or by a script),
-    // shown by name
+    // bound 1..10 always shown (SUPER+0..9), extras by name
     property var wsRoman: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
     readonly property var wsModel: {
         var model = [];
@@ -74,8 +68,6 @@ Rectangle {
                 width: wsLabel.implicitWidth + 10
                 height: Theme.barHeight - 14
                 radius: 5
-                // active workspace gets a translucent accent
-                // fill — visible without shouting
                 color: isActive ? Qt.alpha(Theme.col16, 0.40) : (hoverArea.containsPress ? Qt.rgba(1, 1, 1, 0.13) : (hoverArea.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"))
 
                 Behavior on color {

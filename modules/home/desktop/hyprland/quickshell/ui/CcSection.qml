@@ -1,5 +1,3 @@
-// card wrapping one command-center section; children land in an inner
-// column pinned to the card's full width
 import ".."
 import QtQuick
 import QtQuick.Layouts

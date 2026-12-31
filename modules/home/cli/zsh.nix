@@ -33,7 +33,6 @@
         l = "ll";
       };
 
-      # the catlinux prompt theme — replaces starship (the theme owns the prompt)
       plugins = [
         {
           name = "catlinux-zsh-theme";
@@ -47,10 +46,8 @@
         }
       ];
 
-      # ollama subcommand + model completions
       initContent = ''
-        # plain command-not-found until the nix-index DB exists (initContent
-        # runs after integrations, so this wins on DB-less shells)
+        # fallback handler until the nix-index DB exists
         if ! [ -e "$HOME/.cache/nix-index/files" ]; then
           command_not_found_handler() {
             echo "zsh: command not found: $1" >&2
@@ -238,7 +235,6 @@
     };
     programs.btop = {
       enable = true;
-      # AMD GPU monitoring
       package = pkgs.btop.override { rocmSupport = true; };
       settings = {
         color_theme = "TTY";
@@ -258,8 +254,7 @@
     programs.lazygit.enable = true;
     programs.tealdeer.enable = true;
 
-    # general-purpose utilities (no programs.* wrapper); the heavy tails are
-    # per-host kill switches — the installer ISO turns them off (closure size)
+    # heavy tails are per-host kill switches (installer turns them off)
     home.packages =
       with pkgs;
       [

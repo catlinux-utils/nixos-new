@@ -5,14 +5,11 @@
   ...
 }:
 {
-  # rides the system desktop switch — the headless vscode-server story is
-  # nix-ld (modules/nixos/compat.nix); cfg.home.vscode.enable drops it per host
   config = lib.mkIf (osConfig.cfg.desktop.enable && osConfig.cfg.home.vscode.enable) {
     programs.vscode = {
       enable = true;
 
-      # argv.json — UI locale and the secrets backend (gnome-keyring is set up
-      # system-side in modules/nixos/desktop/hyprland.nix)
+      # secrets backend is gnome-keyring (desktop/hyprland.nix)
       argvSettings = {
         "locale" = "pl";
         "enable-crash-reporter" = false;

@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# nixos-disk — flexible disk preparation for NixOS
-# Options-driven: choose encryption, filesystem, layout per partition.
-# Run as root on target machine.
+# run as root; options per partition (see --help)
 
 set -euo pipefail
 
-# ─── Config ──────────────────────────────────────────────────────────
 DISK=""
 MNT="/mnt"
 ENCRYPT_ROOT="yes"
@@ -14,25 +11,32 @@ ENCRYPT_SWAP="yes"
 FS_ROOT="btrfs"
 FS_HOME="btrfs"
 FS_BOOT="vfat"
-LAYOUT="auto"          # auto | manual | server
+LAYOUT="auto"
 HOSTNAME="nixos"
 USE_SWAP="yes"
 SWAP_SIZE="8G"
 BOOT_SIZE="1G"
-ROOT_SIZE=""           # empty = rest of disk
-HOME_SIZE=""           # empty = separate partition if ENCRYPT_HOME=yes
+ROOT_SIZE=""
+HOME_SIZE=""
 
-# ─── Pretty ──────────────────────────────────────────────────────────
 RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'; BLU='\033[0;34m'; NC='\033[0m'
 info() { echo -e "${BLU}[info]${NC} $*"; }
 ok()   { echo -e "${GRN}[ok]${NC}  $*"; }
 warn() { echo -e "${YEL}[warn]${NC} $*"; }
 err()  { echo -e "${RED}[err]${NC}  $*"; }
 
-# ─── Usage ───────────────────────────────────────────────────────────
 usage() {
   cat <<EOF
 Usage: nixos-disk [options] <disk>
+
+Wipes <disk> and prepares a fresh NixOS layout on it: new GPT table,
+ESP, root (plus separate /home or, with --layout server, a data
+partition), and swap (except in the server layout). Partitions are
+optionally LUKS2-encrypted and formatted (btrfs/ext4/xfs/vfat),
+btrfs subvolumes are created, and the LUKS volumes are closed again.
+All data on <disk> is destroyed — run as root; creation proceeds
+only after typing YES. Without <disk>, the layout is chosen
+interactively instead.
 
 Options:
   --encrypt-root yes|no     Encrypt root partition (default: yes)
@@ -58,7 +62,6 @@ Examples:
 EOF
 }
 
-# ─── Parse args ──────────────────────────────────────────────────────
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -83,7 +86,6 @@ parse_args() {
   done
 }
 
-# ─── Interactive prompts ─────────────────────────────────────────────
 prompt_fs() {
   local -n ref="$1"
   local label="$2" pattern="$3" ans
@@ -96,7 +98,7 @@ prompt_fs() {
 }
 
 prompt_config() {
-  # prompts read stdin; a closed/piped stdin would abort or spin the selects
+  # closed/piped stdin would spin the selects - abort instead
   [[ -t 0 ]] || { err "Interactive config needs a terminal (pass options + disk non-interactively)."; exit 1; }
   echo -e "${BLU}=== NixOS Disk Configuration ===${NC}"
   echo
@@ -152,15 +154,13 @@ prompt_config() {
   read -rp "$(echo -e "${BLU}Hostname [${HOSTNAME}]:${NC} ")" ans; HOSTNAME="${ans:-$HOSTNAME}"
 }
 
-# ─── Partition helpers ───────────────────────────────────────────────
 create_partitions() {
   info "Wiping and creating GPT on $DISK..."
   sgdisk --zap-all "$DISK"
   sgdisk -n 1:0:+$BOOT_SIZE -t 1:EF00 -c 1:"ESP" "$DISK"
   local part=2
 
-  # swap first: the branches below end in fill-rest partitions (-n :0:0).
-  # unencrypted swap gets a real partition too (type 8200)
+  # swap first: later partitions take the rest of the disk
   if [[ "$LAYOUT" != "server" && "$USE_SWAP" =~ ^[Yy] ]]; then
     if [[ "$ENCRYPT_SWAP" =~ ^[Yy] ]]; then
       sgdisk -n $part:0:+$SWAP_SIZE -t $part:8309 -c $part:"cryptswap" "$DISK"
@@ -177,7 +177,6 @@ create_partitions() {
   elif [[ "$ENCRYPT_HOME" =~ ^[Yy] ]]; then
     sgdisk -n $part:0:+${ROOT_SIZE:-50G} -t $part:8309 -c $part:"cryptroot" "$DISK"
     ((part++))
-    # last: HOME_SIZE empty = rest of disk
     sgdisk -n $part:0:+${HOME_SIZE:-0} -t $part:8309 -c $part:"crypthome" "$DISK"
   else
     sgdisk -n $part:0:0 -t $part:8309 -c $part:"cryptroot" "$DISK"
@@ -212,7 +211,7 @@ create_subvolumes() {
   local mountpoint="$1" label="$2" fs="$3" device="$4"
   if [[ "$fs" == "btrfs" ]]; then
     mkdir -p "$mountpoint"
-    # don't stack mounts on a re-run (a set -e abort leaves open LUKS)
+    # do not stack mounts on re-run
     mountpoint -q "$mountpoint" && { err "$mountpoint already mounted — run nixos-mount --umount first"; return 1; }
     mount "$device" "$mountpoint"
     case $label in
@@ -224,7 +223,6 @@ create_subvolumes() {
   fi
 }
 
-# ─── Main ────────────────────────────────────────────────────────────
 main() {
   parse_args "$@"
   [[ $EUID -ne 0 ]] && { err "Run as root (sudo)."; exit 1; }
@@ -258,7 +256,7 @@ main() {
   partprobe "$DISK"
   sleep 1
 
-  # lookup by GPT PARTLABEL (exists right after sgdisk, fs LABEL doesn't)
+  # by PARTLABEL: exists right after sgdisk, fs LABEL does not yet
   ESP=$(lsblk -rno PATH,PARTLABEL "$DISK" | awk '$2=="ESP" {print $1}')
   CRYPTROOT=$(lsblk -rno PATH,PARTLABEL "$DISK" | awk '$2=="cryptroot" {print $1}')
   CRYPTHOME=$(lsblk -rno PATH,PARTLABEL "$DISK" | awk '$2=="crypthome" {print $1}')

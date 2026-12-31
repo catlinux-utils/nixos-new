@@ -1,5 +1,3 @@
-// Clock pill — click toggles the command center on this screen; hover
-// state feeds the popup's hover-dismiss logic (AppState.ccHoverClock)
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -9,7 +7,6 @@ import "../ui"
 BarBox {
     id: clockBox
 
-    // screen whose clock this is (command center opens on it)
     property var ccScreen: null
 
     signal toggled(var scr)

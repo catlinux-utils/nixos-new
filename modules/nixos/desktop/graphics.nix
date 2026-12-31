@@ -13,7 +13,6 @@
     hardware.graphics = {
       enable = true;
       enable32Bit = config.cfg.graphics.enable32Bit;
-      # GPU-specific extraPackages (nvidia/ROCm) come from nixos-hardware in Phase 2
     };
   };
 }

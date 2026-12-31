@@ -1,4 +1,3 @@
-// accent-tinted icon glyph, vertically centered (color overridable per instance)
 import ".."
 import QtQuick
 import QtQuick.Layouts

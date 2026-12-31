@@ -15,7 +15,7 @@
   config = {
     programs.nh = {
       enable = true;
-      # sets NH_FLAKE (the bare FLAKE variable is deprecated by nh)
+      # NH_FLAKE, not deprecated FLAKE
       flake = toString config.cfg.nh.flakeDir;
       clean = {
         enable = true;
@@ -24,6 +24,5 @@
       };
     };
 
-    # nix.gc.automatic stays off — nh.clean owns garbage collection.
   };
 }

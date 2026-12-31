@@ -5,62 +5,32 @@ description: Verification protocol for this NixOS flake. Use after writing or ed
 
 # Validate Nix config
 
-The desktop machine is nix-capable (NixOS; Lix CLI), so everything below runs locally. Every
-claim of "it builds / evaluates / passes" must trace to an actual run you executed. Never claim
-a build or eval ran unless it actually did.
+Never claim a build/eval/fmt ran unless you actually ran it. State exactly
+which commands ran; anything not run stays unticked in PLAN.md / listed in TODO.md.
 
-## What you CAN do locally — the self-review pass
+## Self-review (after editing any `.nix`)
 
-Run this after writing or editing any `.nix` file, before handing off:
+1. Import paths resolve from each file's directory (`../../lib/importNixFiles.nix`
+   from the module-tree defaults, `../modules/nixos`, `../hosts/<hostname>` from mkHost).
+2. Option names verified against **pinned** 26.05 — strongest first: raw branch
+   sources (`NixOS/nixpkgs@nixos-26.05`, `home-manager@release-26.05`; target small
+   files), search.nixos.org (26.05 filter), grep store sources. mynixos tracks
+   current — package existence only. Lix settings: docs.lix.systems.
+3. Namespace: custom options under `cfg.*`; home modules option-less, gating on
+   `osConfig.cfg.*`; home options declared in `home-options.nix`.
+4. Single-writer: grep the attrpath across modules (auto-importer activates
+   every file; a second writer conflicts or silently overrides) — esp. in
+   feature folders like `hyprland/`.
+5. No feature file named `default.nix`/`hardware-configuration.nix`.
+6. Style: `nix fmt` is the authority; don't hand-chase it.
 
-1. **Import paths** resolve from each file's own directory. The known cross-tree imports:
-   `modules/nixos/default.nix` and `modules/home/default.nix` reach
-   `../../lib/importNixFiles.nix`; `lib/mkHost.nix` reaches `../modules/nixos` and
-   `../hosts/<hostname>`.
-2. **Option names vs pinned 26.05**: verify each nontrivial option against the pinned release.
-   Strongest evidence first:
-   - raw pinned-branch sources — `raw.githubusercontent.com` for `NixOS/nixpkgs` at
-     `nixos-26.05` and `nix-community/home-manager` at `release-26.05`;
-     `nixos/modules/module-list.nix` locates a module whose path moved; large files truncate in
-     fetch tools, so target small single files
-   - [mynixos.com](https://mynixos.com) — rendered package/option pages, e.g.
-     `mynixos.com/nixpkgs/package/<attr>`; tracks *current* nixpkgs, so good for "does this
-     package attr exist", not for branch-specific option shapes
-   - [search.nixos.org](https://search.nixos.org) — NixOS + home-manager option tabs, release
-     filter 26.05
-   - grep the pinned nixpkgs/home-manager sources on a Nix machine
-
-   Latest-docs memory lies; 26.05 already renamed things (`services.journald.storage`,
-   `hardware.xpadneo.enable`, no `programs.mangohud` module, no `services.flatpak.remotes`).
-   Lix-specific settings: docs.lix.systems.
-3. **Namespace consistency**: all custom options under `cfg.*`; home modules are option-less
-   and gate on `osConfig.cfg.*`; home-feature options are declared in
-   `modules/nixos/home-options.nix`.
-4. **Single-writer check**: grep the settings attrpath across modules. The auto-importer
-   activates every file, so an unnoticed second writer of the same key is an eval conflict or a
-   silent override — especially inside feature folders like `modules/home/desktop/hyprland/`.
-5. **Auto-importer hazards**: no feature file named `default.nix` or
-   `hardware-configuration.nix`; no `default.nix` inside feature folders.
-6. **Style**: 2-space indent, function arguments on one line when they fit, final newline
-   (RFC 101 / nixfmt). Don't hand-chase nixfmt's exact choices — `nix fmt` on a Nix machine is
-   the authority.
-
-## What must actually run — say so, don't pretend
+## Must actually run
 
 | Purpose | Command |
 |---|---|
 | evaluate everything | `nix flake check` |
-| formatting | `nix fmt` (write) · `nix fmt -- --ci` (check) |
-| smoke-test the full stack in QEMU | `nixos-rebuild build-vm --flake .#desktop` |
+| formatting | `nix fmt` |
+| smoke-test in QEMU | `nixos-rebuild build-vm --flake .#desktop` |
 | per-host rollout | `nh os switch --dry` → `nh os test` → `nh os switch` |
 
-Hosts run **Lix** (`nix.package = pkgs.lixPackageSets.latest.lix` in
-`modules/nixos/core/nix.nix`)
-— CLI-compatible with `nix`, so the commands above work unchanged.
-
-## Reporting
-
-State exactly which commands ran and what they printed. Anything that didn't run stays
-unticked in PLAN.md / listed in TODO.md. `flake.lock` conflicts are resolved by regenerating
-on a nix-capable machine (`nix flake update`, or `nix flake lock --update-input <input>` for
-one input) — never by hand-editing.
+`flake.lock` conflicts: regenerate (`nix flake update` / `--update-input`), never hand-edit.

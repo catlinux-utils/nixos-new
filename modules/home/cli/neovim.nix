@@ -12,7 +12,6 @@
       vimAlias = true;
     };
 
-    # desktop entry so xdg mime defaults can point at nvim
     xdg.desktopEntries.nvim = {
       name = "Neovim";
       genericName = "Text Editor";

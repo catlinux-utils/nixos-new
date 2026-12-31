@@ -1,5 +1,3 @@
-// Microphone segment — icon only, hidden when no input device exists;
-// click toggles default-source mute
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire

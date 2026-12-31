@@ -7,9 +7,7 @@
   options.cfg.desktop.plasma.enable = lib.mkEnableOption "KDE Plasma 6 (SDDM)";
 
   config = lib.mkIf config.cfg.desktop.plasma.enable {
-    cfg.desktop.enable = true; # pull in fonts/portals/xdg base
-    # mirror hyprland.nix's implications — a DE without GPU/audio base is
-    # a half-install
+    cfg.desktop.enable = true;
     cfg.graphics.enable = lib.mkDefault true;
     cfg.audio.enable = lib.mkDefault true;
 

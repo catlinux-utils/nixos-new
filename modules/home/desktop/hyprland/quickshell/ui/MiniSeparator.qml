@@ -1,4 +1,3 @@
-// short separator between stats inside one box
 import ".."
 import QtQuick
 import QtQuick.Layouts

@@ -6,7 +6,6 @@
 }:
 {
   nix = {
-    # Lix — CLI-compatible with CppNix, so all `nix` commands work unchanged
     package = pkgs.lixPackageSets.latest.lix;
 
     settings = {
@@ -19,16 +18,14 @@
         "root"
         config.cfg.user.name
       ];
-      # dev-shell dependencies survive GC (pairs with modules/home/cli/direnv.nix)
+      # dev-shell deps survive GC (pairs with direnv)
       keep-outputs = true;
       keep-derivations = true;
     };
 
-    # `nix build nixpkgs#...` resolves to the exact pinned input
+    # nixpkgs# resolves to the pinned input
     registry.nixpkgs.flake = inputs.nixpkgs;
 
-    # pure-flake hosts carry no channel state; nix-index/comma replaces
-    # command-not-found (Phase 4)
     channel.enable = false;
     nixPath = [ "nixpkgs=flake:nixpkgs" ];
   };

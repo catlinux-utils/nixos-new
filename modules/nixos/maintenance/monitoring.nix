@@ -1,7 +1,4 @@
-# Monitoring services — flip whichever fits. None open the firewall: the node
-# exporter (9100) and Netdata (19999) stay unreachable until a port is opened
-# per host (scrape over Tailscale); Uptime Kuma binds 127.0.0.1:3001 (reverse
-# proxy or SSH tunnel). Dashboards don't page — configure a push channel.
+# none open the firewall - reach via Tailscale/localhost; dashboards do not page
 {
   lib,
   config,

@@ -1,5 +1,3 @@
-// command center: media card — title/artist, progress (hidden for
-// livestreams) and transport controls; `visible` is set by the caller
 import QtQuick
 import QtQuick.Layouts
 import ".."
@@ -13,11 +11,9 @@ CcSection {
     readonly property bool isPlaying: player?.isPlaying ?? false
     readonly property string title: player?.trackTitle ?? ""
     readonly property string author: player?.trackArtist ?? ""
-    // livestreams (Twitch, browser live tabs) report no usable length —
-    // Chromium emits INT64_MAX, some players emit 0 — treat that as live and
-    // hide the progress/time row instead of showing a bogus clock
+    // livestreams report no usable length (INT64_MAX/0) - hide progress
     readonly property bool live: player === null
-        || (player.length <= 0 || player.length > 86400) // > 24h can't be a track
+        || (player.length <= 0 || player.length > 86400)
 
     RowLayout {
         Layout.fillWidth: true
@@ -66,8 +62,6 @@ CcSection {
 
     }
 
-    // progress: thin accent fill on a dim groove
-    // (hidden for livestreams — no meaningful length)
     RowLayout {
         visible: mediaSection.player !== null && !mediaSection.live
         Layout.fillWidth: true

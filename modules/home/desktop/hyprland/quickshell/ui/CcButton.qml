@@ -1,6 +1,3 @@
-// small icon button used for transport, month nav and quick actions;
-// `active` tints the glyph accent so toggles show their state, `name`
-// shows as a hover tooltip
 import ".."
 import QtQuick
 import QtQuick.Controls

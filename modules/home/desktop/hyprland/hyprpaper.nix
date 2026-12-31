@@ -5,8 +5,6 @@
   ...
 }:
 let
-  # the running wallpaper: wallswitch overwrites it on every pick; palette.nix's
-  # oneshot seeds it once — the repo-pinned path is only the install-time default
   current = "${config.home.homeDirectory}/.local/state/theming/current";
 in
 {
@@ -20,16 +18,10 @@ in
       {
         services.hyprpaper.enable = true;
 
-        # HM's module only creates the systemd unit — the binary never lands on
-        # the user PATH, and waypaper's `shutil.which("hyprpaper")` check then
-        # fails ("no wallpaper backends" dialog)
+        # HM unit lacks the binary on PATH - waypaper then finds no backend
         home.packages = [ config.services.hyprpaper.package ];
 
-        # hyprpaper 0.8 dropped the old preload/wallpaper= syntax and HM's
-        # settings renderer still targets it — conf written verbatim, settings
-        # stay empty so HM generates nothing. Switching is `wallswitch`
-        # (palette.nix): it overwrites `current` and restarts this unit (the
-        # pinned hyprctl/hyprpaper pair is protocol-incompatible — no IPC switch).
+        # 0.8 conf verbatim: HM renderer targets removed syntax; switching via wallswitch (protocol-incompatible pins, no IPC)
         xdg.configFile."hypr/hyprpaper.conf".text = ''
           splash = false
           ipc = true

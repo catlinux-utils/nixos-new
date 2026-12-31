@@ -14,7 +14,7 @@
 
   config = lib.mkMerge [
     {
-      # both container stacks own the docker socket — enabling two is a mistake
+      # docker and podman both own the socket - never together
       assertions = [
         {
           assertion = !(config.cfg.virtualisation.docker.enable && config.cfg.virtualisation.podman.enable);
@@ -62,8 +62,6 @@
       users.users.${config.cfg.user.name}.extraGroups = [ "libvirtd" ];
     })
 
-    # upstream picks the nftables flavor of waydroid automatically when
-    # networking.nftables.enable is set (our firewall default)
     (lib.mkIf config.cfg.virtualisation.waydroid.enable {
       virtualisation.waydroid.enable = true;
     })

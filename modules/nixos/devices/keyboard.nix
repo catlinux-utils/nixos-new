@@ -1,5 +1,3 @@
-# Custom-keyboard firmware flashing: udev rules only (flashers like qmk or
-# wally-cli are user-environment choices, not system wiring).
 {
   lib,
   config,
