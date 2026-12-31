@@ -34,6 +34,7 @@ ollama, kdeconnect, printing, geolocation, tailscale.
 | `cfg.boot.enable` | loader base: ESP at `/efi` (both loaders), EFI vars, silent boot, zram (systemd-boot is the fallback loader — UKIs via `cfg.boot.secureBoot.enable` replace it) | ✓ | ✓ | ✓ | – (WSL owns boot) |
 | `cfg.boot.zenKernel.enable` | zen kernel (`linuxPackages_zen`) | ✓ | – | – | – |
 | `cfg.boot.plymouth.enable` | Plymouth boot splash (theme: `cfg.boot.plymouth.theme`) | ✓ | ✓ | – | – |
+| `cfg.boot.memtest.enable` | Memtest86+ boot menu entry (activation script with lanzaboote; sbctl-signed when Secure Boot is on) | ✓ | – | – | – |
 | `cfg.networking.networkManager.enable` | NetworkManager | ✓ | ✓ | – | – |
 | `cfg.networking.firewall.enable` (default **on**) | nftables firewall; ports via sub-options below | ✓ | ✓ | ✓ | ✗ (set false — Windows filters) |
 | `cfg.networking.resolved.enable` | systemd-resolved with DNS-over-TLS (Cloudflare upstreams) | ✓ | ✓ | ✓ | – |

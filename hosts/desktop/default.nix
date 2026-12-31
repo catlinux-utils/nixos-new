@@ -35,6 +35,7 @@
     boot.plymouth.enable = true;
     boot.secureBoot.enable = true;
     boot.secureBoot.autoKeys.enable = true;
+    boot.memtest.enable = true;
     networking.networkManager.enable = true;
     networking.resolved.enable = true;
     audio.enable = true;
