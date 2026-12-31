@@ -7,9 +7,9 @@ How this flake is wired. Roadmap: [../PLAN.md](../PLAN.md). Conventions:
 
 ```
 flake.nix
-  ├─ inputs: nixpkgs (26.05) ◄── home-manager (release-26.05), nixos-wsl (wsl only),
+  ├─ inputs: nixpkgs (26.11) ◄── home-manager (release-26.11), nixos-wsl (wsl only),
   │          sops-nix (cfg.secrets), plasma-manager (dormant Plasma), nixos-hardware
-  │          (per-host quirks), lanzaboote (own nixpkgs — needs lzbt, absent in 26.05)
+  │          (per-host quirks), lanzaboote (own nixpkgs — needs lzbt, absent in 26.11)
   ├─ overlays/unstable.nix ──► pkgs.unstable.<pkg> everywhere
   ├─ lib/mkHost.nix ──► nixosConfigurations.<host>
   │     ├─ hosts/common.nix      fleet git identity (mkDefault)
@@ -27,7 +27,7 @@ flake.nix
 
 - **`lib/mkHost.nix`** — sole host assembler. Sets hostname, unstable overlay,
   imports `hosts/common.nix` + `modules/nixos/` + `hosts/<name>/`, wires HM
-  (user = `cfg.user.name`, `home.stateVersion = "26.05"` centrally,
+  (user = `cfg.user.name`, `home.stateVersion = "26.11"` centrally,
   `backupFileExtension = "backup"` so HM takeovers back up instead of failing).
   Variants pass `extraModules` (e.g. `desktop-lite`).
 - **`lib/importNixFiles.nix`** — recursive importer; skips `default.nix` /

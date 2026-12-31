@@ -228,7 +228,11 @@
       '';
     };
 
-    programs.fzf.enable = true;
+    programs.fzf = {
+      enable = true;
+      # atuin (below) owns Ctrl-R in zsh
+      historyWidget.zsh.command = "";
+    };
     programs.lsd = {
       enable = true;
       enableZshIntegration = true;

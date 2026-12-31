@@ -14,7 +14,7 @@
     (lib.mkIf config.cfg.sandbox.flatpak.enable {
       services.flatpak.enable = true;
 
-      # no remotes option / Flatseal attr in 26.05; needs network-online
+      # no remotes option / Flatseal attr in 26.11; needs network-online
       systemd.services.flatpak-flathub = {
         wantedBy = [ "multi-user.target" ];
         after = [ "network-online.target" ];

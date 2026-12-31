@@ -5,7 +5,7 @@
 }:
 {
   config = lib.mkIf osConfig.cfg.home.git.enable {
-    # delta has own programs.delta tree in 26.05
+    # delta has own programs.delta tree in 26.11
     programs.delta.enable = true;
 
     programs.gh.enable = true;

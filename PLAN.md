@@ -9,7 +9,7 @@ tasks: [TODO.md](TODO.md). Conventions: [AGENTS.md](AGENTS.md).
 One flake for every machine: hosts (`desktop`, `laptop`, `server`, `wsl`,
 `installer` ISO) assembled by `mkHost`; Home Manager as a NixOS module (one
 `nh os switch` for OS + user); every feature behind `cfg.*.enable`, hosts flip
-switches; nixpkgs 26.05 stable + `pkgs.unstable` overlay; Lix; `nh` for rebuilds.
+switches; nixpkgs 26.11 stable + `pkgs.unstable` overlay; Lix; `nh` for rebuilds.
 
 ## Constraints
 
@@ -85,7 +85,7 @@ switches; nixpkgs 26.05 stable + `pkgs.unstable` overlay; Lix; `nh` for rebuilds
 | Decision | Choice | Why |
 |---|---|---|
 | HM integration | NixOS module per host | one `nh os switch`; least moving parts |
-| nixpkgs | 26.05 stable + unstable overlay | fewer breakages; escape hatch |
+| nixpkgs | 26.11 stable + unstable overlay | fewer breakages; escape hatch |
 | Feature toggles | `cfg.*.enable` + `mkIf` | hosts differ without forking modules |
 | Options namespace | unified `cfg.*` | neutral, greppable, no upstream collisions |
 | Host assembly | `lib/mkHost.nix` | host = one dir + one flake line |
@@ -97,7 +97,7 @@ switches; nixpkgs 26.05 stable + `pkgs.unstable` overlay; Lix; `nh` for rebuilds
 | nixos-hardware | input, imported per host | per-model quirks; tracks master |
 | Validation machine | local NixOS desktop (2026-11-04) | WSL distro no longer a prerequisite |
 | Installer ISO | mkHost host building as image | one assembly path; full HM Hyprland live env |
-| Secure Boot | lanzaboote v1.2.0, not following nixpkgs | `lzbt` absent from 26.05 |
+| Secure Boot | lanzaboote v1.2.0, not following nixpkgs | `lzbt` absent from 26.11 |
 | Disk layout | LUKS-on-Btrfs via install scripts (disko removed 2026-11-04) | scripts own formatting; disko labels mismatched |
 | Stateless root | declined (2026-10-27) | doesn't fit workflow; persistent root stays |
 | Deploy tooling | deferred | `nh` by hand fine at 4 hosts |

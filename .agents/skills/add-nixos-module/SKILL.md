@@ -24,6 +24,6 @@ auto-imported, no import edits. Never name it `default.nix` /
   (e.g. `modules/nixos/desktop/hyprland.nix` sets `cfg.desktop.enable`).
 - Enable nothing by default; hosts flip it in `hosts/<name>/default.nix`.
 - Bleeding-edge only via `pkgs.unstable.<pkg>`.
-- Verify option names vs pinned 26.05 (see `nix-validate`).
+- Verify option names vs pinned 26.11 (see `nix-validate`).
 - Docs: new sub-options → `docs/OPTIONS.md`; use `sync-docs`.
 - Validate: `nix-validate` skill (actually run `nix flake check` before claiming).

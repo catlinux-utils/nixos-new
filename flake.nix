@@ -2,11 +2,11 @@
   description = "Multi-host NixOS flake (desktop, desktop-lite, laptop, server, wsl, installer ISO) with Home Manager";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -29,7 +29,7 @@
     # per-host hardware quirks via specialArgs inputs (tracks master)
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
-    # Secure Boot: deliberately NOT following nixpkgs (lzbt absent from 26.05; UEFI only)
+    # Secure Boot: deliberately NOT following nixpkgs (lzbt absent from 26.11; UEFI only)
     lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
   };
 

@@ -2,7 +2,7 @@
 
 cat's NixOS configuration flake. One flake manages several machines plus a
 live installer ISO. Home Manager is wired in as a NixOS module, rebuilds go
-through `nh`, Nix implementation is Lix on nixpkgs **26.05** (`pkgs.unstable`
+through `nh`, Nix implementation is Lix on nixpkgs **26.11** (`pkgs.unstable`
 available via overlay).
 
 All features are toggleable modules under `cfg.*`: hosts flip switches in

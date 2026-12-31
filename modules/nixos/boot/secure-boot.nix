@@ -1,4 +1,4 @@
-# firmware SB may stay OFF - UKIs signed regardless; input not following nixpkgs (no lzbt in 26.05)
+# firmware SB may stay OFF - UKIs signed regardless; input not following nixpkgs (no lzbt in 26.11)
 {
   inputs,
   lib,

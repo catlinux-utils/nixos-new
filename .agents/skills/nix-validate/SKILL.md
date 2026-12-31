@@ -1,6 +1,6 @@
 ---
 name: nix-validate
-description: Verification protocol for this NixOS flake. Use after writing or editing any .nix file, before claiming that anything builds/evaluates/works, and when the user asks to "validate", "check", "verify" or "test" the flake or config. Prevents false build claims and pins option names to nixpkgs 26.05.
+description: Verification protocol for this NixOS flake. Use after writing or editing any .nix file, before claiming that anything builds/evaluates/works, and when the user asks to "validate", "check", "verify" or "test" the flake or config. Prevents false build claims and pins option names to nixpkgs 26.11.
 ---
 
 # Validate Nix config
@@ -12,9 +12,9 @@ which commands ran; anything not run stays unticked in PLAN.md / listed in TODO.
 
 1. Import paths resolve from each file's directory (`../../lib/importNixFiles.nix`
    from the module-tree defaults, `../modules/nixos`, `../hosts/<hostname>` from mkHost).
-2. Option names verified against **pinned** 26.05 — strongest first: raw branch
-   sources (`NixOS/nixpkgs@nixos-26.05`, `home-manager@release-26.05`; target small
-   files), search.nixos.org (26.05 filter), grep store sources. mynixos tracks
+2. Option names verified against **pinned** 26.11 — strongest first: raw branch
+   sources (`NixOS/nixpkgs@nixos-26.11`, `home-manager@release-26.11`; target small
+   files), search.nixos.org (26.11 filter), grep store sources. mynixos tracks
    current — package existence only. Lix settings: docs.lix.systems.
 3. Namespace: custom options under `cfg.*`; home modules option-less, gating on
    `osConfig.cfg.*`; home options declared in `home-options.nix`.

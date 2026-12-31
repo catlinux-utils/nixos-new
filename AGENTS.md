@@ -7,8 +7,8 @@ Operating manual for this repo. Roadmap: [PLAN.md](PLAN.md). Layout:
 
 NixOS flake for `desktop`, `laptop`, `server`, `wsl`, `desktop-lite` (desktop variant),
 plus a live installer ISO (`installer`). Home Manager runs as a NixOS module; rebuilds
-via `nh`. Custom options under `cfg.*`. Pins: nixpkgs **26.05**, Home Manager
-**release-26.05**. Hosts run Lix.
+via `nh`. Custom options under `cfg.*`. Pins: nixpkgs **26.11**, Home Manager
+**release-26.11**. Hosts run Lix.
 
 ## Hard rules
 
@@ -20,7 +20,7 @@ via `nh`. Custom options under `cfg.*`. Pins: nixpkgs **26.05**, Home Manager
   check`, `nix fmt` (see `nix-validate` skill).
 - **Never commit without explicit user approval.** Summarize changes, wait for go-ahead.
 - Verify option names against the **pinned** nixpkgs/HM, not latest docs — strongest:
-  raw branch sources (`NixOS/nixpkgs@nixos-26.05`, `nix-community/home-manager@release-26.05`),
+  raw branch sources (`NixOS/nixpkgs@nixos-26.11`, `nix-community/home-manager@release-26.11`),
   then search.nixos.org (release filter), then the store path. mynixos tracks current,
   not the pin.
 - Secrets: consume by **file, never value** (`config.sops.secrets.<name>.path`) —

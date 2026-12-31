@@ -30,7 +30,10 @@
     services.caddy = {
       enable = true;
       email = config.cfg.caddy.email;
-      adminAddress = config.cfg.caddy.adminAddress;
+      # pinned nixpkgs has no services.caddy.adminAddress; admin is a Caddyfile global option
+      globalConfig = "admin ${
+        if config.cfg.caddy.adminAddress == "" then "off" else config.cfg.caddy.adminAddress
+      }";
       extraConfig = ''
         ${config.cfg.caddy.extraConfig}
       '';

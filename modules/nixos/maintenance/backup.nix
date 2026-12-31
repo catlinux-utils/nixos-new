@@ -10,7 +10,7 @@
       default = { };
       description = ''
         Restic backup jobs, assigned verbatim to `services.restic.backups`
-        (options verified on 26.05: `repository`/`repositoryFile`, `passwordFile`,
+        (options verified on 26.11: `repository`/`repositoryFile`, `passwordFile`,
         `environmentFile`, `paths`, `pruneOpts`, `timerConfig`, ...). Credentials
         must come from sops-decrypted files — set `passwordFile` /
         `environmentFile` to `config.sops.secrets.<name>.path`, never to an

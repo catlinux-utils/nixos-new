@@ -111,9 +111,9 @@ maintenance is the `cfg.storage.btrfs` switch (`modules/nixos/maintenance/btrfs.
 | `cfg.graphics.enable32Bit` | bool (mkEnableOption → off; `gaming` mkDefaults it on) | 32-bit GL for Steam |
 | `cfg.ollama.rocmGfx` | nullOr str, `null` | AMD GFX override (e.g. `"10.3.0"`); null = stock ollama |
 | `cfg.boot.plymouth.theme` | str, `tribar` | Plymouth theme name |
-| `cfg.power.lidSwitch` | nullOr enum (logind.conf(5) actions: ignore/poweroff/reboot/halt/kexec/suspend/hibernate/hybrid-sleep/suspend-then-hibernate/lock), `null` | `HandleLidSwitch` override — null = upstream default (suspend). 26.05 name: `services.logind.settings.Login.HandleLidSwitch` (`extraConfig` removed) |
+| `cfg.power.lidSwitch` | nullOr enum (logind.conf(5) actions: ignore/poweroff/reboot/halt/kexec/suspend/hibernate/hybrid-sleep/suspend-then-hibernate/lock), `null` | `HandleLidSwitch` override — null = upstream default (suspend). 26.11 name: `services.logind.settings.Login.HandleLidSwitch` (`extraConfig` removed) |
 | `cfg.compat.nix-ld.libraries` | listOf package, `[]` | libs for non-Nix binaries |
-| `cfg.backup.restic.jobs` | attrsOf anything, `{}` | assigned to `services.restic.backups` (26.05-verified fields); credentials via `config.sops.secrets.<name>.path`. No enable switch: empty job sets generate no units, so defining jobs is opting in |
+| `cfg.backup.restic.jobs` | attrsOf anything, `{}` | assigned to `services.restic.backups` (26.11-verified fields); credentials via `config.sops.secrets.<name>.path`. No enable switch: empty job sets generate no units, so defining jobs is opting in |
 | `cfg.backup.borg.jobs` | attrsOf anything, `{}` | assigned to `services.borgbackup.jobs`; secrets via `passCommand`/`environment` referencing sops files, never values |
 | `cfg.user.initialPassword` | nullOr str, `"cat"` | first-deploy password — locked account without it (see PLAN Phase 2) |
 | `cfg.updates.dates` / `.operation` / `.allowReboot` | str, `04:40` · enum `switch|boot`, `switch` · bool, off | timer schedule · switch vs stage-for-reboot · reboot consent |

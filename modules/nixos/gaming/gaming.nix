@@ -19,7 +19,7 @@
     hardware.steam-hardware.enable = true;
     programs.gamemode.enable = true;
 
-    # no programs.mangohud module in 26.05: package + %command% prefix
+    # no programs.mangohud module in 26.11: package + %command% prefix
     environment.systemPackages = [ pkgs.mangohud ];
 
     hardware.xpadneo.enable = true;

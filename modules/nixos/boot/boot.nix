@@ -32,7 +32,6 @@
       };
     };
 
-    boot.initrd.systemd.enable = true;
     boot.tmp.cleanOnBoot = true;
 
     boot.consoleLogLevel = 3;

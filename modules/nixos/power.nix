@@ -14,7 +14,7 @@
 
     thermald.enable = lib.mkEnableOption "thermald, the (Intel) temperature management daemon";
 
-    # 26.05 name: services.logind.settings.Login.HandleLidSwitch
+    # 26.11 name: services.logind.settings.Login.HandleLidSwitch
     lidSwitch = lib.mkOption {
       type = lib.types.nullOr (
         lib.types.enum [
