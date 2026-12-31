@@ -9,6 +9,10 @@ Singleton {
 
   property string fontFamily: "Noto Sans"
   property int fontSize: 12
+  property string iconFont: "JetBrainsMono Nerd Font"
+  property int iconSize: 15
+  property int barHeight: 28
+  property int pad: 4
 
   FileView {
     id: paletteFile
