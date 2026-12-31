@@ -26,20 +26,15 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    # per-device/per-GPU hardware quirks, imported per host via specialArgs
-    # `inputs` — tracks master, refreshed by the manual flake-update workflow
+    # per-host hardware quirks via specialArgs inputs (tracks master)
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
-    # Secure Boot (dormant, cfg.boot.secureBoot). Deliberately does NOT follow
-    # nixpkgs: `pkgs.lzbt` doesn't exist in 26.05 — the module defaults to its
-    # own lzbt built from the nixos-unstable nixpkgs carried here.
-    # nixos-unstable-only: eval on a Nix machine before enabling (UEFI only).
+    # Secure Boot: deliberately NOT following nixpkgs (lzbt absent from 26.05; UEFI only)
     lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
   };
 
   outputs =
-    # inputs@ binds the whole attrset — modules reach later-added inputs via
-    # specialArgs.inputs
+    # inputs@ binds all inputs for specialArgs.inputs
     inputs@{
       self,
       nixpkgs,
@@ -65,9 +60,7 @@
       nixosConfigurations = {
         desktop = mkHost { hostname = "desktop"; };
 
-        # Same machine as `desktop`, slim: desktop's config plus an override
-        # module that force-drops gaming/ollama/printing/kdeconnect/
-        # geolocation/tailscale — deploy with `nh os switch --flake .#desktop-lite`
+        # desktop-lite: desktop plus override module dropping heavy features
         desktop-lite = mkHost {
           hostname = "desktop";
           extraModules = [ ./hosts/desktop-lite.nix ];
@@ -77,20 +70,17 @@
         server = mkHost { hostname = "server"; };
         wsl = mkHost { hostname = "wsl"; };
 
-        # The installer ISO: assembled like a host (mkHost, full HM session)
-        # but an IMAGE, not a switch target — hosts/installer adds the `iso`
-        # variant; build with --image-variant iso (see that file)
+        # installer ISO: mkHost host built as image (see hosts/installer)
         installer = mkHost { hostname = "installer"; };
       };
 
       overlays.default = unstable-overlay;
 
-      # makes `nix fmt` work
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
 
       devShells.${system}.default = nixpkgs.legacyPackages.${system}.mkShell {
         packages = with nixpkgs.legacyPackages.${system}; [
-          nixfmt
+          nixfmt-tree
           nil
         ];
       };
