@@ -1,10 +1,10 @@
 # same machine as desktop; only the dropped switches live here
+# (hostname is forced to desktop-lite; mkHost received hostname = "desktop")
 {
   lib,
   ...
 }:
 {
-  # mkHost derives hostName from the loaded dir (desktop)
   networking.hostName = lib.mkForce "desktop-lite";
 
   cfg = {

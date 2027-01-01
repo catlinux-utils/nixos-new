@@ -7,8 +7,6 @@
 {
   imports = [ inputs.nixos-wsl.nixosModules.wsl ];
 
-  system.stateVersion = "26.05";
-
   wsl = {
     enable = true;
     defaultUser = config.cfg.user.name;

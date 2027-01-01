@@ -51,7 +51,4 @@
 
     # candidates when hardware known: ppd default collides with tlp/auto-cpufreq
   };
-
-  # first-install marker — do NOT bump together with the nixpkgs pin
-  system.stateVersion = "26.05";
 }

@@ -3,7 +3,9 @@
   ...
 }:
 let
-  # home switches default ON (mkEnableOption overridden) - hosts opt out
+  # home switches default ON (mkEnableOption overridden) - hosts opt out.
+  # theming defaults OFF deliberately: its generated files live outside HM
+  # (cache/state dirs), so opting in is explicit.
   mkEnable = description: lib.mkEnableOption description // { default = true; };
 in
 {
