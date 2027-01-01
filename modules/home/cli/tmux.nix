@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.tmux.enable {
+  config = lib.mkIf cfg.home.tmux.enable {
     programs.tmux.enable = true;
   };
 }

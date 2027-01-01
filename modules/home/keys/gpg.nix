@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.gpg.enable {
+  config = lib.mkIf cfg.home.gpg.enable {
     programs.gpg.enable = true;
 
     # curses prompt works headless too

@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.desktop.gnome.enable {
+  config = lib.mkIf cfg.desktop.gnome.enable {
     dconf.settings = {
       "org/gnome/desktop/interface" = {
         clock-show-weekday = true;

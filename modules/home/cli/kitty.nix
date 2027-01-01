@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.terminal.enable {
+  config = lib.mkIf cfg.home.terminal.enable {
     programs.kitty = {
       enable = true;
       font = {

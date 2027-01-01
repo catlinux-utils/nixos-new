@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.desktop.hyprland.enable && osConfig.cfg.home.hyprland.lock) {
+  config = lib.mkIf (cfg.desktop.hyprland.enable && cfg.home.hyprland.lock) {
     services.hypridle = {
       enable = true;
       systemdTarget = "graphical-session.target";

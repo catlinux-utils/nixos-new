@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
+  config = lib.mkIf cfg.desktop.hyprland.enable {
     wayland.windowManager.hyprland = {
       enable = true;
 

@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.ssh.enable {
+  config = lib.mkIf cfg.home.ssh.enable {
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;

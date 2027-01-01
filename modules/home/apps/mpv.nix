@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.desktop.enable && osConfig.cfg.home.mpv.enable) {
+  config = lib.mkIf (cfg.desktop.enable && cfg.home.mpv.enable) {
     programs.mpv.enable = true;
   };
 }

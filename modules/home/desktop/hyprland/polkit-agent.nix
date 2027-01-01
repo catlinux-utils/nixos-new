@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
+  config = lib.mkIf cfg.desktop.hyprland.enable {
     services.hyprpolkitagent.enable = true;
   };
 }

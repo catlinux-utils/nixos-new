@@ -1,7 +1,7 @@
 {
   lib,
   config,
-  osConfig,
+  cfg,
   ...
 }:
 let
@@ -10,11 +10,7 @@ in
 {
   config =
     lib.mkIf
-      (
-        osConfig.cfg.desktop.hyprland.enable
-        && osConfig.cfg.home.theming.enable
-        && osConfig.cfg.home.theming.wallpaper != null
-      )
+      (cfg.desktop.hyprland.enable && cfg.home.theming.enable && cfg.home.theming.wallpaper != null)
       {
         services.hyprpaper.enable = true;
 

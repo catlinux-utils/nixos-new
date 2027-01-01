@@ -1,11 +1,11 @@
 {
   lib,
   config,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.desktop.hyprland.enable && osConfig.cfg.home.hyprland.lock) {
+  config = lib.mkIf (cfg.desktop.hyprland.enable && cfg.home.hyprland.lock) {
     # colors only rgb()/rgba() - bare #hex does not parse; last $var wins, missing sources skipped
     programs.hyprlock.enable = true;
 

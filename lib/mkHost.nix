@@ -53,7 +53,11 @@ lib.nixosSystem {
       {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = { inherit inputs; };
+        home-manager.extraSpecialArgs = {
+          inherit inputs;
+          # home modules read the host's cfg tree directly (cfg.*) instead of osConfig.cfg.*
+          cfg = config.cfg;
+        };
         # HM takes over files as .backup instead of failing activation
         home-manager.backupFileExtension = "backup";
         # username pinned to cfg.user.name so HM defaults never win

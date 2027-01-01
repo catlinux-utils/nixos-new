@@ -71,7 +71,7 @@ Details (including the installer ISO) in ARCHITECTURE.md / BUILD-ISO.md — don'
    Never name a feature file `default.nix` / `hardware-configuration.nix` (skipped).
 2. NixOS: `options.cfg.<feature>.enable = lib.mkEnableOption "..."`, config wrapped in
    `lib.mkIf config.cfg.<feature>.enable`.
-3. Home: option-less, gate on `osConfig.cfg.*`; declare options in
+3. Home: option-less, gate on `cfg.*`; declare options in
    `modules/nixos/home-options.nix`. One writer per settings key per feature folder.
 4. Enable nothing by default; hosts flip switches in `hosts/<name>/default.nix`.
    A feature implying another sets its switch (`mkDefault` if overridable).

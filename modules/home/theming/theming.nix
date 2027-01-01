@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.desktop.enable {
+  config = lib.mkIf cfg.desktop.enable {
     # without this, dconf.settings are silently dropped
     dconf.enable = true;
 

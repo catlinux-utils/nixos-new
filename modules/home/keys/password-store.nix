@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.password-store.enable {
+  config = lib.mkIf cfg.home.password-store.enable {
     # first use: pass init <gpg-id>
     programs.password-store.enable = true;
   };

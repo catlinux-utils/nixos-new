@@ -17,7 +17,7 @@ which commands ran; anything not run stays unticked in PLAN.md / listed in TODO.
    files), search.nixos.org (26.11 filter), grep store sources. mynixos tracks
    current — package existence only. Lix settings: docs.lix.systems.
 3. Namespace: custom options under `cfg.*`; home modules option-less, gating on
-   `osConfig.cfg.*`; home options declared in `home-options.nix`.
+   `cfg.*`; home options declared in `home-options.nix`.
 4. Single-writer: grep the attrpath across modules (auto-importer activates
    every file; a second writer conflicts or silently overrides) — esp. in
    feature folders like `hyprland/`.

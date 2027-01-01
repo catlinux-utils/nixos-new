@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.gaming.enable {
+  config = lib.mkIf cfg.gaming.enable {
     home.packages = with pkgs; [
       prismlauncher
       protonup-qt

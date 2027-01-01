@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.git.enable {
+  config = lib.mkIf cfg.home.git.enable {
     # delta has own programs.delta tree in 26.11
     programs.delta.enable = true;
 
@@ -15,11 +15,11 @@
       lfs.enable = true;
       settings = lib.mkMerge [
         { init.defaultBranch = "main"; }
-        (lib.mkIf (osConfig.cfg.home.git.name != null) {
-          user.name = osConfig.cfg.home.git.name;
+        (lib.mkIf (cfg.home.git.name != null) {
+          user.name = cfg.home.git.name;
         })
-        (lib.mkIf (osConfig.cfg.home.git.email != null) {
-          user.email = osConfig.cfg.home.git.email;
+        (lib.mkIf (cfg.home.git.email != null) {
+          user.email = cfg.home.git.email;
         })
       ];
     };

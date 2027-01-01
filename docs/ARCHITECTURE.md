@@ -15,7 +15,7 @@ flake.nix
   │     ├─ hosts/common.nix      fleet git identity (mkDefault)
   │     ├─ modules/nixos/        system features (cfg.* options)
   │     ├─ hosts/<host>/         machine profile + hardware-configuration.nix
-  │     └─ home-manager ──► modules/home/  (reads osConfig.cfg.*)
+  │     └─ home-manager ──► modules/home/  (reads cfg.*)
   ├─ wallpapers/ ──► shared collection (desktop, laptop, installer)
   └─ hosts/installer ──► mkHost host built as the `iso` image (see BUILD-ISO.md)
 ```
@@ -45,13 +45,14 @@ flake.nix
 - **`modules/nixos/desktop/base.nix`** — shared desktop plumbing; DE modules
   enable it (one switch per host; two DEs fail eval via assertion).
 
-## The `osConfig` bridge
+## The `cfg` bridge
 
-HM is a NixOS module, so home modules receive the host's final config as
-`osConfig`. Home modules declare **no options** — they gate on `osConfig.cfg.*`:
+HM is a NixOS module, so home modules receive the host's final `cfg` tree
+directly (injected via `mkHost`'s `extraSpecialArgs`). Home modules declare
+**no options** — they gate on `cfg.*`:
 
 ```nix
-config = lib.mkIf osConfig.cfg.desktop.hyprland.enable { ... };
+config = lib.mkIf cfg.desktop.hyprland.enable { ... };
 ```
 
 System side owns switches/options (home-feature options live in

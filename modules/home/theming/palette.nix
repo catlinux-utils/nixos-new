@@ -1,7 +1,7 @@
 {
   lib,
   config,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
@@ -16,12 +16,7 @@ in
 {
   # generated files outside HM (store symlinks cannot be overwritten at runtime)
   config =
-    lib.mkIf
-      (
-        osConfig.cfg.desktop.enable
-        && osConfig.cfg.home.theming.enable
-        && osConfig.cfg.home.theming.wallpaper != null
-      )
+    lib.mkIf (cfg.desktop.enable && cfg.home.theming.enable && cfg.home.theming.wallpaper != null)
       {
         home.packages = [
           pkgs.unstable.matugen
@@ -71,7 +66,7 @@ in
           map (p: {
             name = "Pictures/Wallpapers/${baseNameOf p}";
             value.source = p;
-          }) osConfig.cfg.home.theming.wallpapers
+          }) cfg.home.theming.wallpapers
         );
 
         xdg.configFile."matugen/config.toml".text = ''
@@ -139,7 +134,7 @@ in
             ExecStart = pkgs.writeShellScript "matugen-palette-start" ''
               mkdir -p ${stateDir} ${cacheDir} ${homeDir}/.config/Kvantum/matugen
               # install -m, not cp (store mode would break later copies)
-              [ -f ${current} ] || install -m 600 ${osConfig.cfg.home.theming.wallpaper} ${current}
+              [ -f ${current} ] || install -m 600 ${cfg.home.theming.wallpaper} ${current}
               exec ${pkgs.unstable.matugen}/bin/matugen image ${current} ${matugenFlags}
             '';
           };
@@ -147,7 +142,7 @@ in
         };
 
         # gate: no quickshell.service on non-hyprland hosts
-        systemd.user.services.quickshell = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
+        systemd.user.services.quickshell = lib.mkIf cfg.desktop.hyprland.enable {
           Unit.After = [ "matugen-palette.service" ];
         };
       };

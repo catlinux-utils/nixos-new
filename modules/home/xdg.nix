@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.xdg.enable {
+  config = lib.mkIf cfg.home.xdg.enable {
     xdg = {
       enable = true;
 
@@ -24,7 +24,7 @@
       mimeApps = {
         enable = true;
         # gate: nvim.desktop may not exist
-        defaultApplications = lib.mkIf osConfig.cfg.home.neovim.enable {
+        defaultApplications = lib.mkIf cfg.home.neovim.enable {
           "text/plain" = [ "nvim.desktop" ];
           "text/markdown" = [ "nvim.desktop" ];
           "application/json" = [ "nvim.desktop" ];

@@ -1,12 +1,12 @@
 {
   lib,
-  osConfig,
+  cfg,
   config,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.shell.enable {
+  config = lib.mkIf cfg.home.shell.enable {
     # command-not-found lives in cli/nix-index.nix (single owner of programs.nix-index)
 
     programs.zsh = {
@@ -277,8 +277,8 @@
         p7zip
         nix-tree
       ]
-      ++ lib.optionals osConfig.cfg.home.yt-dlp.enable [ yt-dlp ]
-      ++ lib.optionals osConfig.cfg.home.prefetchTools.enable [
+      ++ lib.optionals cfg.home.yt-dlp.enable [ yt-dlp ]
+      ++ lib.optionals cfg.home.prefetchTools.enable [
         nix-prefetch-git
         nix-prefetch-github
       ];

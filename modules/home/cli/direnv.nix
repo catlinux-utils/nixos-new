@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.direnv.enable {
+  config = lib.mkIf cfg.home.direnv.enable {
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;

@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.syncthing.enable && osConfig.cfg.desktop.enable) {
+  config = lib.mkIf (cfg.syncthing.enable && cfg.desktop.enable) {
     services.syncthing.tray.enable = true;
   };
 }

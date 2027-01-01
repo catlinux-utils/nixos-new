@@ -1,16 +1,16 @@
 {
   lib,
   config,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 let
   # no wallpaper yet: packaged unit (missing -c would exit mako)
-  themed = osConfig.cfg.home.theming.enable && osConfig.cfg.home.theming.wallpaper != null;
+  themed = cfg.home.theming.enable && cfg.home.theming.wallpaper != null;
 in
 {
-  config = lib.mkIf osConfig.cfg.desktop.hyprland.enable {
+  config = lib.mkIf cfg.desktop.hyprland.enable {
     services.mako.enable = true;
 
     # shadows packaged unit: must carry every packaged key or dbus activation breaks

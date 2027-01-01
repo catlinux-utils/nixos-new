@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.neovim.enable {
+  config = lib.mkIf cfg.home.neovim.enable {
     programs.neovim = {
       enable = true;
       defaultEditor = true;

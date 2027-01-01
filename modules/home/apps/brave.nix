@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.desktop.enable && osConfig.cfg.home.brave.enable) {
+  config = lib.mkIf (cfg.desktop.enable && cfg.home.brave.enable) {
     programs.brave = {
       enable = true;
       commandLineArgs = [

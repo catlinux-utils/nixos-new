@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.desktop.enable && osConfig.cfg.home.vscode.enable) {
+  config = lib.mkIf (cfg.desktop.enable && cfg.home.vscode.enable) {
     programs.vscode = {
       enable = true;
 

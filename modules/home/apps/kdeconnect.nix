@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.kdeconnect.enable {
+  config = lib.mkIf cfg.kdeconnect.enable {
     services.kdeconnect.enable = true;
   };
 }

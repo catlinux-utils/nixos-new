@@ -137,7 +137,7 @@ One DE per host — an assertion makes two enabled DEs fail evaluation. DE modul
 ## Home options (`cfg.home.*`)
 
 Declared in `modules/nixos/home-options.nix`; home modules gate on them via
-`osConfig`. Default **true** except where noted. Modules with no option ride
+`cfg`. Default **true** except where noted. Modules with no option ride
 system switches: `brave`/`vscode`/`desktop-apps`/`theming`/`mpv` on
 `cfg.desktop.enable`, `gaming` on `cfg.gaming.enable`, `kdeconnect` on
 `cfg.kdeconnect.enable`, `gnome`/`plasma`/`hyprland/` on their DE switch,

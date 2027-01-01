@@ -1,13 +1,13 @@
 {
   lib,
-  osConfig,
+  cfg,
   inputs,
   ...
 }:
 {
   imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
 
-  config = lib.mkIf osConfig.cfg.desktop.plasma.enable {
+  config = lib.mkIf cfg.desktop.plasma.enable {
     programs.plasma = {
       enable = true;
 

@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf osConfig.cfg.home.nix-index.enable {
+  config = lib.mkIf cfg.home.nix-index.enable {
     programs.nix-index = {
       enable = true;
       enableZshIntegration = true;

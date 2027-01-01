@@ -1,10 +1,10 @@
 {
   lib,
-  osConfig,
+  cfg,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.home.obs.enable && osConfig.cfg.desktop.enable) {
+  config = lib.mkIf (cfg.home.obs.enable && cfg.desktop.enable) {
     programs.obs-studio.enable = true;
   };
 }

@@ -7,13 +7,13 @@ description: Create or edit a Home Manager feature module in modules/home/ of th
 
 Drop-in file in `modules/home/<category>/` (apps/, cli/, desktop/, keys/,
 theming/; standalone at root) — auto-imported. Home modules are **option-less**:
-they read host switches via `osConfig`.
+they read host switches via `cfg`.
 
 1. **Options first, in `modules/nixos/home-options.nix`** (never in the module):
    `cfg.home.<feature>.*`; `enable` defaults `true` (opt-in features `false`).
-2. **Module**: `config = lib.mkIf osConfig.cfg.home.<feature>.enable { ... };`
+2. **Module**: `config = lib.mkIf cfg.home.<feature>.enable { ... };`
    No `options` block. If it rides an existing system feature, gate on that
-   switch instead (e.g. `osConfig.cfg.desktop.hyprland.enable`).
+   switch instead (e.g. `cfg.desktop.hyprland.enable`).
    Examples: `modules/home/cli/git.nix`, `modules/home/cli/zsh.nix`,
    `modules/home/desktop/hyprland/` (folder: no `default.nix`, one writer
    per settings key).

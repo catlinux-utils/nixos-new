@@ -1,11 +1,11 @@
 {
   lib,
-  osConfig,
+  cfg,
   pkgs,
   ...
 }:
 {
-  config = lib.mkIf (osConfig.cfg.bluetooth.enable && osConfig.cfg.desktop.enable) {
+  config = lib.mkIf (cfg.bluetooth.enable && cfg.desktop.enable) {
     services.blueman-applet.enable = true;
 
     home.packages = [ pkgs.blueman ];
