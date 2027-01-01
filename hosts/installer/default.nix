@@ -166,6 +166,9 @@ in
     fi
   '';
 
+  # first-install marker — do NOT bump together with the nixpkgs pin
+  system.stateVersion = "26.05";
+
   image.modules.iso = {
     swapDevices = lib.mkImageMediaOverride [ ];
     boot.initrd.luks.devices = lib.mkImageMediaOverride { };

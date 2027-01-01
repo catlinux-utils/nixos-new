@@ -38,9 +38,6 @@ lib.nixosSystem {
         config = {
           networking.hostName = hostname;
           cfg.nh.flakeDir = lib.mkDefault "/home/${config.cfg.user.name}/github/nixos";
-
-          # first-install marker — do NOT bump together with the nixpkgs pin
-          system.stateVersion = "26.05";
         };
       }
     )

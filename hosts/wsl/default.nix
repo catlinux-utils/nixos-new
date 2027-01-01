@@ -7,6 +7,9 @@
 {
   imports = [ inputs.nixos-wsl.nixosModules.wsl ];
 
+  # first-install marker — do NOT bump together with the nixpkgs pin
+  system.stateVersion = "26.05";
+
   wsl = {
     enable = true;
     defaultUser = config.cfg.user.name;
