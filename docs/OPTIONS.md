@@ -87,7 +87,7 @@ The `deadlock-mod-manager` home module rides `cfg.gaming.enable` (desktop only) 
 
 Disk layout lives in each host's generated `hardware-configuration.nix` (LUKS-on-Btrfs,
 ESP: 1G vfat mounted at `/efi`); `scripts/nixos-disk` creates it on disk. Btrfs
-maintenance is the `cfg.storage.btrfs` switch (`modules/nixos/maintenance/btrfs.nix`).
+maintenance is the `cfg.storage.btrfsMaintenance` switch (`modules/nixos/maintenance/btrfs.nix`).
 
 | Host | Layout |
 |---|---|
@@ -99,8 +99,8 @@ maintenance is the `cfg.storage.btrfs` switch (`modules/nixos/maintenance/btrfs.
 
 | Option | Type, default | Effect |
 |---|---|---|
-| `cfg.storage.btrfs.enable` | bool, **off** | weekly scrub + monthly balance (`-dusage=50` on `/`) — Btrfs hosts flip it |
-| `cfg.storage.btrfs.light` | bool, **off** | lighter schedule for portables: monthly scrub, no balance timer |
+| `cfg.storage.btrfsMaintenance.enable` | bool, **off** | weekly scrub + monthly balance (`-dusage=50` on `/`) — Btrfs hosts flip it |
+| `cfg.storage.btrfsMaintenance.light` | bool, **off** | lighter schedule for portables: monthly scrub, no balance timer |
 
 ### Sub-options (set per host when needed)
 
@@ -185,7 +185,7 @@ overridable per host. `scripts/nixos-copy-repo` reads them via `nix eval`.
 |---|---|---|---|---|
 | `cfg.user.name` | `cat` | `cat` | `cat` | `cat` |
 | `cfg.locale.*` | defaults | defaults | defaults | defaults |
-| `cfg.storage.btrfs.enable` / `.light` | ✓ | ✓ (light) | ✓ | – |
+| `cfg.storage.btrfsMaintenance.enable` / `.light` | ✓ | ✓ (light) | ✓ | – |
 | `cfg.nh.flakeDir` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/github/nixos` | `/home/cat/nixos` (WSL-specific) |
 | `cfg.repo.remote` | `git@github.com:catlinux-utils/nixos-new.git` | same | same | same |
 | `cfg.home.git.name` | `cat` | `cat` | `cat` | `cat` |

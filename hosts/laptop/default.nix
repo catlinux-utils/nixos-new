@@ -5,7 +5,7 @@
   ];
 
   cfg = {
-    storage.btrfs = {
+    storage.btrfsMaintenance = {
       enable = true;
       light = true;
     };

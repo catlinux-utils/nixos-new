@@ -41,7 +41,7 @@ flake.nix
   (NixOS-WSL owns boot/fs, no hardware-config).
 - **`hosts/<name>/hardware-configuration.nix`** — generated per machine
   (LUKS + fileSystems for the mounted layout, machine-independent paths).
-  Server adds `cryptdata` for `/var/lib`. Btrfs maintenance: `cfg.storage.btrfs.*`.
+  Server adds `cryptdata` for `/var/lib`. Btrfs maintenance: `cfg.storage.btrfsMaintenance.*`.
 - **`modules/nixos/desktop/base.nix`** — shared desktop plumbing; DE modules
   enable it (one switch per host; two DEs fail eval via assertion).
 

@@ -11,7 +11,7 @@
   ];
 
   cfg = {
-    storage.btrfs.enable = true;
+    storage.btrfsMaintenance.enable = true;
 
     # wallpaper seeds theming state exactly once; never re-applied
     home.theming.enable = true;

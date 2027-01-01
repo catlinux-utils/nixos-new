@@ -5,7 +5,7 @@
   ];
 
   cfg = {
-    storage.btrfs.enable = true;
+    storage.btrfsMaintenance.enable = true;
 
     boot.enable = true;
     boot.secureBoot.enable = true;
