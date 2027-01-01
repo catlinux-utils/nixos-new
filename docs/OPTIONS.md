@@ -81,6 +81,8 @@ ollama, kdeconnect, printing, geolocation, tailscale.
 | `cfg.boot.secureBoot.enable` | UKIs via lanzaboote: signed UKI per generation in `ESP/EFI/Linux`, discovered by the signed systemd-boot lzbt installs (firmware Secure Boot optional — off works); boot menu capped at 5 generations (4 with measuredBoot) so non-NixOS entries (Windows auto-listed) stay easy to reach; ESP at `/efi` | ✓ | ✓ | ✓ | – |
 | `cfg.attic.enable` | attic binary-cache server (`services.atticd`) — dormant, needs a sops secret first | – | – | – | – |
 
+The `deadlock-mod-manager` home module rides `cfg.gaming.enable` (desktop only) and installs `pkgs.unstable.deadlock-mod-manager-cef`. On Wayland (Hyprland) ensure XWayland is available. Without Cachix, Nix builds the app from source.
+
 ### Disk layouts (per-host `hardware-configuration.nix`)
 
 Disk layout lives in each host's generated `hardware-configuration.nix` (LUKS-on-Btrfs,

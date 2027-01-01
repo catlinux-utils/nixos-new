@@ -5,6 +5,10 @@ Actionable now only. Roadmap/decisions: [PLAN.md](PLAN.md).
 - [ ] Phase 7 key setup: generate master age identity
       (`age-keygen -o ~/.config/sops/age/keys.txt`), back up **off-repo**,
       replace placeholder recipient in `.sops.yaml` with its public key
+- [ ] Desktop: after first deploy, launch Deadlock Mod Manager and point it at the
+      Steam Deadlock install directory (on Wayland/Hyprland ensure XWayland is
+      available). Without Cachix, Nix builds the Rust + CEF app from source on
+      first deploy.
 - [ ] Per host (Phase 2): real `hardware-configuration.nix` from
       `nixos-generate-config`; real nixos-hardware model modules for
       `laptop`/`server` (desktop done)
