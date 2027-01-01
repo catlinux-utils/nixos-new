@@ -11,43 +11,63 @@
   ];
 
   cfg = {
-    storage.btrfsMaintenance.enable = true;
+    boot = {
+      enable = true;
+      zenKernel.enable = true;
+      plymouth.enable = true;
+      secureBoot = {
+        enable = true;
+        autoKeys.enable = true;
+      };
+      #memtest.enable = true;
+    };
 
-    # wallpaper seeds theming state exactly once; never re-applied
-    home.theming.enable = true;
-    home.theming.wallpapers = [
-      ../../wallpapers/dusk.png
-      ../../wallpapers/dawn.png
-      ../../wallpapers/moss.png
-      ../../wallpapers/ember.png
-    ];
-    home.theming.wallpaper = ../../wallpapers/dusk.png;
+    networking = {
+      networkManager.enable = true;
+      resolved.enable = true;
+    };
 
-    boot.enable = true;
-    boot.zenKernel.enable = true;
-    boot.plymouth.enable = true;
-    boot.secureBoot.enable = true;
-    boot.secureBoot.autoKeys.enable = true;
-    boot.memtest.enable = true;
-    networking.networkManager.enable = true;
-    networking.resolved.enable = true;
     audio.enable = true;
     graphics.enable = true;
     ssh.enable = true;
     gaming.enable = true;
     desktop.hyprland.enable = true;
-    compat.nix-ld.enable = true;
-    compat.envfs.enable = true;
-    compat.appimage.enable = true;
+
+    storage = {
+      enable = true;
+      btrfsMaintenance.enable = true;
+    };
+
+    compat = {
+      nix-ld.enable = true;
+      envfs.enable = true;
+      appimage.enable = true;
+    };
+
     ollama.enable = true;
     #ollama.rocmGfx = "10.3.0";
     kdeconnect.enable = true;
 
-    home.direnv.enable = true;
-
     firmware.enable = true;
-    storage.enable = true;
     bluetooth.enable = true;
+
+    sandbox.flatpak.enable = true;
+    virtualisation.libvirt.enable = true;
+
+    home = {
+      theming = {
+        # wallpaper seeds theming state exactly once; never re-applied
+        enable = true;
+        wallpapers = [
+          ../../wallpapers/dusk.png
+          ../../wallpapers/dawn.png
+          ../../wallpapers/moss.png
+          ../../wallpapers/ember.png
+        ];
+        wallpaper = ../../wallpapers/dusk.png;
+      };
+      direnv.enable = true;
+    };
   };
 
   # first-install marker — do NOT bump together with the nixpkgs pin
