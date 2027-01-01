@@ -47,7 +47,7 @@
     compat.envfs.enable = true;
     compat.appimage.enable = true;
     ollama.enable = true;
-    ollama.rocmGfx = "10.3.0";
+    #ollama.rocmGfx = "10.3.0";
     kdeconnect.enable = true;
 
     home.direnv.enable = true;
