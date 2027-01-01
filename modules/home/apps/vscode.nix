@@ -39,6 +39,8 @@
           "diffEditor.hideUnchangedRegions.enabled" = true;
           "editor.unicodeHighlight.ambiguousCharacters" = false;
           "chat.viewSessions.orientation" = "stacked";
+          "diffEditor.renderSideBySide" = false;
+
         };
 
         extensions = with pkgs.vscode-extensions; [
