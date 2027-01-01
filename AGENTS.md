@@ -80,8 +80,9 @@ Details (including the installer ISO) in ARCHITECTURE.md / BUILD-ISO.md — don'
 
 - **Add host**: `hosts/<name>/default.nix` + real `hardware-configuration.nix` from
   `nixos-generate-config` (never hand-write) + one `mkHost` line in `flake.nix`.
-  Keep `cfg.user.name`/`cfg.repo.remote` explicit — `scripts/nixos-copy-repo` parses
-  them without evaluating. Variants: override module + `extraModules`, not a new dir.
+  `cfg.user.name`/`cfg.repo.remote` are fleet defaults in `hosts/common.nix`
+  (`mkDefault`, overridable per host); `scripts/nixos-copy-repo` reads them via
+  `nix eval`. Variants: override module + `extraModules`, not a new dir.
 - **Add NixOS module**: pattern above; enable per host; document sub-options in OPTIONS.md.
 - **Add home module**: pattern above; options in `home-options.nix`. HM backs up
   overwritten files (`backupFileExtension = "backup"`).

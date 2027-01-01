@@ -10,8 +10,9 @@ existing machine → override module + `extraModules`, e.g. `desktop-lite`).
 
 1. **`hosts/<name>/default.nix`** — one `cfg = {...}` tree: identity, locale,
    `nh.flakeDir`, git identity, feature switches. No logic. Copy the shape
-   from `hosts/desktop/default.nix`. Keep `cfg.user.name` / `cfg.repo.remote`
-   explicit (`nixos-copy-repo` parses them).
+   from `hosts/desktop/default.nix`. `cfg.user.name` / `cfg.repo.remote` are
+   fleet defaults in `hosts/common.nix` (`mkDefault`, overridable per host);
+   `nixos-copy-repo` reads them via `nix eval`.
 2. **`hosts/<name>/hardware-configuration.nix`** — real `nixos-generate-config`
    output; never hand-write. Unreachable machine → minimal valid placeholder
    + TODO item.

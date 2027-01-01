@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# user parsed from hosts/<host>/default.nix via sed (fails loudly if reformatted); copy includes gitignored files
+# user/repo.remote read from the flake via nix eval (no fragile sed parsing);
+# copy includes gitignored files
 
 set -euo pipefail
 
@@ -21,7 +22,7 @@ Usage: nixos-copy-repo [options] <host>
 Copies this repo to \$MNT/home/<user>/github/nixos so the installed system
 boots with the flake (and any uncommitted changes — e.g. the generated
 hardware-configuration.nix) already at the path cfg.nh.flakeDir points at.
-<user> is read from the host's cfg.user.name; nothing is hardcoded.
+<user> is read from the host's cfg.user.name via nix eval; nothing is hardcoded.
 
 Options:
   --mnt PATH     Mount point (default: /mnt)
@@ -61,10 +62,10 @@ main() {
   fi
 
   local target_user
-  target_user=$(sed -n '/user = {/,/};/p' "$hostfile" \
-                | sed -n 's/^ *name = "\(.*\)";.*/\1/p' | head -1)
-  [[ -z "$target_user" ]] && { err "cfg.user.name not found in $hostfile."; exit 1; }
-  info "Target user (from hosts/$HOST): $target_user"
+  target_user=$(nix eval --raw ".#nixosConfigurations.${HOST}.config.cfg.user.name" 2>/dev/null) \
+    || { err "Failed to evaluate cfg.user.name for host $HOST."; exit 1; }
+  [[ -z "$target_user" || "$target_user" == "null" ]] && { err "cfg.user.name not set for host $HOST."; exit 1; }
+  info "Target user (from host $HOST): $target_user"
 
   local dest="$MNT/home/$target_user/github/nixos"
   [[ -d "$MNT/home" ]] || { err "$MNT/home not mounted — run scripts/nixos-mount first."; exit 1; }
@@ -76,8 +77,9 @@ main() {
 
   # set upstream directly (unborn branch refuses --set-upstream-to)
   local remote
-  remote=$(sed -n 's/^ *repo.remote = "\(.*\)";.*/\1/p' "$hostfile" | head -1)
-  if [[ -n "$remote" && ! -e "$dest/.git" ]]; then
+  remote=$(nix eval --raw ".#nixosConfigurations.${HOST}.config.cfg.repo.remote" 2>/dev/null) \
+    || { err "Failed to evaluate cfg.repo.remote for host $HOST."; exit 1; }
+  if [[ -n "$remote" && "$remote" != "null" && ! -e "$dest/.git" ]]; then
     git -C "$dest" init -b main
     git -C "$dest" remote add origin "$remote"
     git -C "$dest" config branch.main.remote origin

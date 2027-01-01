@@ -16,13 +16,6 @@
   };
 
   cfg = {
-    # identity: script-parsed (nixos-copy-repo); rest falls back to defaults
-    user = {
-      name = "cat";
-      fullName = "cat";
-    };
-    repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
-
     # must stay on WSL fs (never /mnt/c, too slow for nix)
     nh.flakeDir = "/home/${config.cfg.user.name}/nixos";
 

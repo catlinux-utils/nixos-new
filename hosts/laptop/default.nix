@@ -10,13 +10,6 @@
       light = true;
     };
 
-    # identity: script-parsed (nixos-copy-repo); rest falls back to defaults
-    user = {
-      name = "cat";
-      fullName = "cat";
-    };
-    repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
-
     # wallpaper seeds palette only; GNOME owns wallpaper, hyprpaper off
     home.theming.enable = true;
     home.theming.wallpapers = [

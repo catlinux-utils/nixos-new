@@ -178,7 +178,8 @@ Bundles can be dropped per host — the installer ISO turns off `vscode`,
 ## Per-host values
 
 `cfg.locale.*`/`cfg.home.git.*` are fleet defaults; `cfg.user.*`/
-`cfg.repo.remote` stay explicit (`nixos-copy-repo` parses the host file).
+`cfg.repo.remote` are fleet defaults in `hosts/common.nix` (`mkDefault`),
+overridable per host. `scripts/nixos-copy-repo` reads them via `nix eval`.
 
 | | desktop | laptop | server | wsl |
 |---|---|---|---|---|

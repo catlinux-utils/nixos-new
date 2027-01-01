@@ -7,13 +7,6 @@
   cfg = {
     storage.btrfs.enable = true;
 
-    # identity: script-parsed (nixos-copy-repo); rest falls back to defaults
-    user = {
-      name = "cat";
-      fullName = "cat";
-    };
-    repo.remote = "git@github.com:catlinux-utils/nixos-new.git";
-
     boot.enable = true;
     boot.secureBoot.enable = true;
     boot.secureBoot.autoKeys.enable = true;
