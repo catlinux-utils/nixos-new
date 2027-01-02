@@ -77,19 +77,25 @@ switch) so headless hosts carry no GUI software.
   `~/.config`). These paths are deliberately outside HM (store symlinks can't
   be overwritten at runtime). Running wallpaper is a copied state file
   (`~/.local/state/theming/current`), seeded once from
-  `cfg.home.theming.wallpaper`; `wallswitch` (waypaper's `post_command`)
-  overwrites it and re-renders. `Theme.qml` reads the palette JSON with
-  hardcoded fallbacks. The quickshell command center hosts a Wallhaven
-  browser (search + category/purity/resolution/ratio/sort filters) that
-  saves picks to `~/Pictures/Wallpapers/` via `wallhaven-get` and can apply
-  them through `wallswitch`; the helper also works from the CLI. NSFW
-  searches require an API key saved from the overlay's key panel to
-  `~/.config/wallhaven/api-key` (runtime file, outside Nix/HM); without one
-  the overlay blocks the request and prompts for a key. The command center
-  stacks media, volume, quick-action tiles and the calendar in one vertical
-  panel, with action details and matching keybind hints on the tiles; the
-  quickshell `shell` IPC target (`qs ipc call shell toggleIdle|toggleBinds|
-  toggleWallhaven`, bound to SUPER+SHIFT+I/K/H) drives the same toggles. The
+  `cfg.home.theming.wallpaper`; `wallswitch` overwrites it and re-renders.
+  `Theme.qml` reads the palette JSON with hardcoded fallbacks. The quickshell
+  background switcher overlay (`SUPER+SHIFT+W`) lists local picks from
+  `~/Pictures/Wallpapers/` and applies them through `wallswitch`. The
+  command center also hosts a Wallhaven browser (search +
+  category/purity/resolution/ratio/sort filters) that saves picks to
+  `~/Pictures/Wallpapers/` via `wallhaven-get` and can apply them through
+  `wallswitch`; saved filenames include the wallpaper's top tags (fetched
+  from the Wallhaven API), all tags are embedded in the file's XMP Subject
+  metadata, purity is stored in XMP Label, and the background switcher
+  searches both and can hide or blur NSFW entries; the helper also works
+  from the CLI. NSFW searches require an
+  API key saved from the overlay's key panel to `~/.config/wallhaven/api-key`
+  (runtime file, outside Nix/HM); without one the overlay blocks the request
+  and prompts for a key. The command center stacks media, volume,
+  quick-action tiles and the calendar in one vertical panel, with action
+  details and matching keybind hints on the tiles; the quickshell `shell` IPC
+  target (`qs ipc call shell toggleIdle|toggleBinds|toggleWallhaven|
+  toggleBackground`, bound to SUPER+SHIFT+I/K/H/W) drives the same toggles. The
   Keybinds overlay groups Hyprland binds by category with search, keycap
   combos and command details. The right-hand bar area (media, stats, clock)
   takes its hue and saturation from the wallpaper-derived accents at a fixed

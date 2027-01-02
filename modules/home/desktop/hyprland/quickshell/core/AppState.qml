@@ -29,6 +29,9 @@ Singleton {
     // wallhaven browser overlay state (screen name)
     property bool wallhavenOpen: false
     property string wallhavenScreen: ""
+    // local background switcher overlay state (screen name)
+    property bool backgroundOpen: false
+    property string backgroundScreen: ""
     // bar y-offset per output (stacked bars sit above y=0)
     property var barTops: ({})
 
@@ -36,6 +39,7 @@ Singleton {
         layerQuery.running = true;
         appState.bindsOpen = false;
         appState.wallhavenOpen = false;
+        appState.backgroundOpen = false;
         if (appState.commandCenterOpen && appState.commandCenterScreen === screen) {
             appState.commandCenterOpen = false;
             return ;
@@ -81,6 +85,7 @@ Singleton {
         appState.bindsScreen = activeScreen();
         appState.commandCenterOpen = false;
         appState.wallhavenOpen = false;
+        appState.backgroundOpen = false;
         appState.bindsOpen = true;
         refreshBinds();
     }
@@ -93,7 +98,20 @@ Singleton {
         appState.wallhavenScreen = activeScreen()?.name ?? "";
         appState.commandCenterOpen = false;
         appState.bindsOpen = false;
+        appState.backgroundOpen = false;
         appState.wallhavenOpen = true;
+    }
+
+    function toggleBackground() {
+        if (appState.backgroundOpen) {
+            appState.backgroundOpen = false;
+            return;
+        }
+        appState.backgroundScreen = activeScreen()?.name ?? "";
+        appState.commandCenterOpen = false;
+        appState.bindsOpen = false;
+        appState.wallhavenOpen = false;
+        appState.backgroundOpen = true;
     }
 
     readonly property MprisPlayer activePlayer: Mpris.players.values.find((p) => p.isPlaying) ?? Mpris.players.values[0] ?? null

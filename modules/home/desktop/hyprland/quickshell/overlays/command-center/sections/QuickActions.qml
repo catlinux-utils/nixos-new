@@ -85,6 +85,15 @@ CommandCenterSection {
 
         CommandCenterActionTile {
             Layout.fillWidth: true
+            glyph: "󰸉"
+            label: "Background"
+            detail: "Switch wallpaper"
+            shortcut: AppState.shortcutFor("Background switcher")
+            onActivate: () => AppState.toggleBackground()
+        }
+
+        CommandCenterActionTile {
+            Layout.fillWidth: true
             glyph: "󰋩"
             label: "Wallhaven"
             detail: "Wallpaper browser"

@@ -7,6 +7,7 @@ import "bar"
 import "overlays/command-center"
 import "overlays/keybinds"
 import "overlays/wallhaven"
+import "overlays/wallpaper"
 
 ShellRoot {
     Bar { }
@@ -16,6 +17,8 @@ ShellRoot {
     KeybindsOverlay { }
 
     WallhavenOverlay { }
+
+    WallpaperOverlay { }
 
     IpcHandler {
         target: "shell"
@@ -30,6 +33,10 @@ ShellRoot {
 
         function toggleWallhaven(): void {
             AppState.toggleWallhaven();
+        }
+
+        function toggleBackground(): void {
+            AppState.toggleBackground();
         }
 
     }

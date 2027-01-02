@@ -19,7 +19,8 @@ Actionable now only. Roadmap/decisions: [PLAN.md](PLAN.md).
       account otherwise), then `nh os switch --dry` → `nh os test` → `nh os switch`
 - [ ] After desktop's first deploy: verify theming flow — login seeds
       `~/.local/state/theming/current`, palette recolors bar/mako/kitty/gtk/rofi/
-      hyprlock, waypaper (`SUPER+SHIFT+W`) rethemes live, reboot restores pick
+      hyprlock, background switcher (`SUPER+SHIFT+W`) rethemes live, reboot
+      restores pick
 - [ ] Installer ISO: write to USB, one real install (built + VM-tested already)
 - [ ] `cfg.boot.secureBoot.*` live everywhere but wsl — first real boot per
       host still pending (autoKeys/enroll on hardware)

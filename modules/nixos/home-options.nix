@@ -67,15 +67,15 @@ in
       enable = lib.mkEnableOption ''
         Runtime wallpaper theming (matugen): one palette extracted from the
         running wallpaper feeds the quickshell bar, kitty, mako, gtk, rofi
-        and hyprlock. waypaper is the wallpaper picker; needs a wallpaper
-        to be set.
+        and hyprlock. The quickshell background switcher (`SUPER+SHIFT+W` on
+        Hyprland) is the wallpaper picker; needs a wallpaper to be set.
       '';
       wallpapers = lib.mkOption {
         type = lib.types.listOf lib.types.path;
         default = [ ];
         description = ''
           Wallpaper collection installed to ~/Pictures/Wallpapers for the
-          waypaper picker. Only used when theming.enable is set.
+          background switcher. Only used when theming.enable is set.
         '';
       };
       wallpaper = lib.mkOption {

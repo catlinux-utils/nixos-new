@@ -20,7 +20,7 @@ in
       {
         home.packages = [
           pkgs.unstable.matugen
-          pkgs.waypaper
+          pkgs.exiftool # wallpaper tag metadata (written by wallhaven-get, read by the switcher)
           pkgs.libnotify # notify-send for wallswitch failure reports (mako displays)
           # wallswitch: copy, restart hyprpaper (pins protocol-incompatible, no IPC), re-render; fail-soft per step
           (pkgs.writeShellScriptBin "wallswitch" ''
@@ -60,7 +60,8 @@ in
               note "palette render failed — check $log"
             fi
           '')
-          # wallhaven-get <url> [apply|download]: save to waypaper folder, optionally switch
+          # wallhaven-get <url> [apply|download]: save to wallpaper folder, optionally switch;
+          # wallhaven downloads get top tags in the filename, all tags in XMP Subject and purity in XMP Label
           (pkgs.writeShellScriptBin "wallhaven-get" ''
             set -eu
             if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
@@ -70,15 +71,70 @@ in
             url="$1"
             mode="''${2:-apply}"
             dir="${homeDir}/Pictures/Wallpapers"
-            name="''${url##*/}"
-            name="''${name%%\?*}"
-            case "$name" in
+            base="''${url##*/}"
+            base="''${base%%\?*}"
+            case "$base" in
               "" | .* | */*)
                 echo "wallhaven-get: bad url: $url" >&2
                 exit 1
                 ;;
             esac
+            name="$base"
+            id=""
+            case "$base" in
+              wallhaven-*.*)
+                id="''${base#wallhaven-}"
+                id="''${id%%.*}"
+                ;;
+            esac
+            case "$id" in
+              "" | *[!A-Za-z0-9]*) id="" ;;
+            esac
             mkdir -p "$dir"
+            tag_args=()
+            if [ -n "$id" ]; then
+              old_style=""
+              for f in "$dir"/wallhaven-"$id".* "$dir"/wallhaven-"$id"-*; do
+                if [ -f "$f" ]; then
+                  old_style="$f"
+                  break
+                fi
+              done
+              if [ -f "$dir/$name" ] || [ -n "$old_style" ]; then
+                name="''${old_style:-$dir/$name}"
+                name="''${name##*/}"
+              else
+                keyfile="''${XDG_CONFIG_HOME:-$HOME/.config}/wallhaven/api-key"
+                key=""
+                if [ -r "$keyfile" ]; then
+                  key="$(tr -cd 'A-Za-z0-9' < "$keyfile")"
+                fi
+                api="https://wallhaven.cc/api/v1/w/$id"
+                meta=""
+                if [ -n "$key" ]; then
+                  meta="$(${pkgs.curl}/bin/curl -fsSL --max-time 15 --get --data-urlencode "apikey=$key" "$api" 2>/dev/null || true)"
+                else
+                  meta="$(${pkgs.curl}/bin/curl -fsSL --max-time 15 "$api" 2>/dev/null || true)"
+                fi
+                if [ -n "$meta" ]; then
+                  tags="$(${pkgs.jq}/bin/jq -r '.data.tags // [] | map(.name) | .[0:5] | join(" ")' <<< "$meta" 2>/dev/null || true)"
+                  slug="$(printf '%s' "$tags" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-80 | sed -E 's/-+$//')"
+                  if [ -n "$slug" ]; then
+                    ext="''${base##*.}"
+                    name="wallhaven-$id-$slug.$ext"
+                  fi
+                  while IFS= read -r tag; do
+                    if [ -n "$tag" ]; then
+                      tag_args+=("-Subject=$tag")
+                    fi
+                  done < <(${pkgs.jq}/bin/jq -r '.data.tags // [] | map(.name)[]' <<< "$meta" 2>/dev/null || true)
+                  purity="$(${pkgs.jq}/bin/jq -r '.data.purity // empty' <<< "$meta" 2>/dev/null || true)"
+                  case "$purity" in
+                    sfw | sketchy | nsfw) tag_args+=("-XMP:Label=$purity") ;;
+                  esac
+                fi
+              fi
+            fi
             dest="$dir/$name"
             if [ ! -f "$dest" ]; then
               tmp="$dir/.$name.part"
@@ -88,6 +144,11 @@ in
                 exit 1
               fi
               mv -f "$tmp" "$dest"
+              if [ "''${#tag_args[@]}" -gt 0 ]; then
+                if ! ${pkgs.exiftool}/bin/exiftool -overwrite_original -q -q "''${tag_args[@]}" "$dest" >/dev/null 2>&1; then
+                  echo "wallhaven-get: could not embed tags in $dest" >&2
+                fi
+              fi
             fi
             if [ "$mode" = "apply" ]; then
               if ! command -v wallswitch >/dev/null; then
@@ -147,39 +208,6 @@ in
           [templates.kvantum]
           input_path = "${./templates/kvantum-colors.kvconfig.tmpl}"
           output_path = "${homeDir}/.config/Kvantum/matugen/matugen.kvconfig"
-        '';
-
-        # use_xdg_state must stay OFF (breaks the picker)
-        xdg.configFile."waypaper/config.ini".text = ''
-          [Settings]
-          folder = ${homeDir}/Pictures/Wallpapers
-          monitors = All
-          backend = none
-          post_command = wallswitch $wallpaper
-          zen_mode = true
-        '';
-
-        # lock picker to the custom setup: options stay hidden in zen mode and
-        # keybindings that could reveal/change them are unbound
-        xdg.configFile."waypaper/keybindings.ini".text = ''
-          [Keybindings]
-          clear_input_fields = Escape, Return, KP_Enter
-          quit = q, Escape
-          clear_cache = r
-          random_wallpaper = R
-          hidden_files =
-          search =
-          include_subfolders =
-          navigation_left = h, Left
-          navigation_down = j, Down
-          navigation_up = k, Up
-          navigation_right = l, Right
-          choose_folder =
-          scroll_to_top = g
-          zen_mode =
-          scroll_to_bottom = G
-          help_page =
-          select_wallpaper = Return, KP_Enter
         '';
 
         # seeds state copy once; deleting it re-seeds

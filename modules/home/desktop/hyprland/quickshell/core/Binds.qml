@@ -265,6 +265,8 @@ Singleton {
                 return action("Show keybinds", "System", detail);
             if (/qs\s+ipc\s+call\s+shell\s+toggleWallhaven/.test(trimmed))
                 return action("Wallhaven browser", "Applications", detail);
+            if (/qs\s+ipc\s+call\s+shell\s+toggleBackground/.test(trimmed))
+                return action("Background switcher", "Applications", detail);
             if (/hyprshutdown|uwsm\s+stop/.test(trimmed))
                 return action("Shutdown / session menu", "System", detail);
             if (/loginctl\s+lock-session/.test(trimmed))
@@ -298,8 +300,7 @@ Singleton {
                     "kitty": "Kitty terminal",
                     "brave-browser": "Brave",
                     "code": "VS Code",
-                    "nemo": "Files (Nemo)",
-                    "waypaper": "Wallpaper picker"
+                    "nemo": "Files (Nemo)"
                 };
                 return action("Launch " + (names[app] || app), "Applications", detail);
             }
@@ -392,7 +393,7 @@ Singleton {
             return "System";
         if (/window|fullscreen|float|split|layout/i.test(action))
             return "Windows";
-        if (/Run|Launch|launcher|wallpaper/i.test(action))
+        if (/Run|Launch|launcher|wallpaper|background/i.test(action))
             return "Applications";
         return "Other";
     }
