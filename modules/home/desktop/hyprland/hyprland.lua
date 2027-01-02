@@ -115,11 +115,11 @@ function monitors_setup()
     local monitors = hl.get_monitors()
 
     local workspace_map = {
-        ["DP-3"] = {
+        ["DP-1"] = {
             start_w = 1,
             end_w = 5
         },
-        ["HDMI-A-1"] = {
+        ["DP-3"] = {
             start_w = 6,
             end_w = 10
         }
@@ -134,7 +134,7 @@ function monitors_setup()
 
     -- pin the 1-5 / 6-10 ranges only when both monitors are present;
     -- on a single monitor the workspaces stay unbound
-    if connected["DP-3"] and connected["HDMI-A-1"] then
+    if connected["DP-3"] and connected["DP-1"] then
         for mon_name, range in pairs(workspace_map) do
             for i = range.start_w, range.end_w do
                 hl.workspace_rule({
@@ -146,41 +146,37 @@ function monitors_setup()
     end
 end
 
-hl.curve("snap", {       -- primary: windows, borders, layers
-    type = "spring", mass = 1, stiffness = 280, dampening = 22
+hl.curve("snap", {       -- ease-out: no spring physics, zero bounce
+    type = "bezier", points = {{0, 0}, {0.58, 1}}
 })
-hl.curve("snap_fast", {  -- urgent: workspace switch, focus changes
-    type = "spring", mass = 1, stiffness = 420, dampening = 26
+hl.curve("snap_fast", {  -- ease-out: no spring physics, zero bounce
+    type = "bezier", points = {{0, 0}, {0.58, 1}}
 })
-hl.curve("snap_gentle", { -- subtle: fade, zoom, layer fade
-    type = "spring", mass = 1, stiffness = 180, dampening = 20
-})
-
-hl.curve("snappy", {
-    type = "bezier", points = {{0.05, 0.9}, {0.15, 1}}
+hl.curve("snap_gentle", { -- ease-out: no spring physics, zero bounce
+    type = "bezier", points = {{0, 0}, {0.58, 1}}
 })
 
-hl.animation({ leaf = "global",  enabled = true, speed = 1, spring = "snap" })
+hl.animation({ leaf = "global",  enabled = true, speed = 1, bezier = "snap" })
 
-hl.animation({ leaf = "border",  enabled = true, speed = 1, spring = "snap_fast" })
+hl.animation({ leaf = "border",  enabled = true, speed = 1, bezier = "snap_fast" })
 
-hl.animation({ leaf = "windows",   enabled = true, speed = 1, spring = "snap" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 1, spring = "snap",   style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1, spring = "snap_fast", style = "popin 92%" })
+hl.animation({ leaf = "windows",   enabled = true, speed = 1, bezier = "snap" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 1, bezier = "snap",   style = "popin 92%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1, bezier = "snap_fast", style = "popin 92%" })
 
-hl.animation({ leaf = "fadeIn",  enabled = true, speed = 1, spring = "snap_gentle" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1, spring = "snap_fast" })
-hl.animation({ leaf = "fade",    enabled = true, speed = 1, spring = "snap_gentle" })
+hl.animation({ leaf = "fadeIn",  enabled = true, speed = 1, bezier = "snap_gentle" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 1, bezier = "snap_fast" })
+hl.animation({ leaf = "fade",    enabled = true, speed = 1, bezier = "snap_gentle" })
 
-hl.animation({ leaf = "layers",    enabled = true, speed = 1, spring = "snap" })
-hl.animation({ leaf = "layersIn",  enabled = true, speed = 1, spring = "snap",   style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1, spring = "snap_fast", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1, spring = "snap_gentle" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1, spring = "snap_fast" })
+hl.animation({ leaf = "layers",    enabled = true, speed = 1, bezier = "snap" })
+hl.animation({ leaf = "layersIn",  enabled = true, speed = 1, bezier = "snap",   style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 1, bezier = "snap_fast", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1, bezier = "snap_gentle" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1, bezier = "snap_fast" })
 
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1, spring = "snap_fast", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 1, bezier = "snap_fast", style = "slide" })
 
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 1, spring = "snap_gentle" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 1, bezier = "snap_gentle" })
 
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + SHIFT + C", hl.dsp.window.kill())
@@ -381,7 +377,7 @@ hl.workspace_rule({
 hl.workspace_rule({
     workspace = 5,
     layout = "scrolling",
-    layoutopt = "direction:right"
+   -- layout_opts = "direction:right"
 })
 hl.window_rule({
     match = {
