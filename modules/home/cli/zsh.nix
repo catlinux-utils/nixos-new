@@ -276,6 +276,8 @@
         unzip
         p7zip
         nix-tree
+        nixfmt
+        nixfmt-tree
       ]
       ++ lib.optionals cfg.home.yt-dlp.enable [ yt-dlp ]
       ++ lib.optionals cfg.home.prefetchTools.enable [
