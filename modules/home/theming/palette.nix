@@ -122,6 +122,29 @@ in
           zen_mode = true
         '';
 
+        # lock picker to the custom setup: options stay hidden in zen mode and
+        # keybindings that could reveal/change them are unbound
+        xdg.configFile."waypaper/keybindings.ini".text = ''
+          [Keybindings]
+          clear_input_fields = Escape, Return, KP_Enter
+          quit = q, Escape
+          clear_cache = r
+          random_wallpaper = R
+          hidden_files =
+          search =
+          include_subfolders =
+          navigation_left = h, Left
+          navigation_down = j, Down
+          navigation_up = k, Up
+          navigation_right = l, Right
+          choose_folder =
+          scroll_to_top = g
+          zen_mode =
+          scroll_to_bottom = G
+          help_page =
+          select_wallpaper = Return, KP_Enter
+        '';
+
         # seeds state copy once; deleting it re-seeds
         systemd.user.services.matugen-palette = {
           Unit = {
