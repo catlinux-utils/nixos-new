@@ -10,8 +10,8 @@ let
   cacheDir = "${homeDir}/.cache/theming";
   stateDir = "${homeDir}/.local/state/theming";
   current = "${stateDir}/current";
-  # fidelity + --prefer: keeps hue, avoids interactive color prompt (no TTY)
-  matugenFlags = "-m dark -t scheme-fidelity --prefer saturation";
+  # fidelity keeps hue; index 0 picks the most dominant source color (no TTY prompt)
+  matugenFlags = "-m dark -t scheme-fidelity --source-color-index 0";
 in
 {
   # generated files outside HM (store symlinks cannot be overwritten at runtime)
