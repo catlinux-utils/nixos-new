@@ -51,7 +51,7 @@ Singleton {
   readonly property color col2: pick("dimAlt", "#7a7e96")
   readonly property color col3: pick("dim", "#5b6a99")
   readonly property color col4: pick("dimAlt", "#838dab")
-  readonly property color col5: pick("dimAlt", "#859bb7")
+  readonly property color col5: pick("dim", "#859bb7")
   readonly property color col6: pick("dimAlt", "#959cbc")
   readonly property color col7: pick("bright", "#dbe0f5")
   readonly property color col8: pick("dimAlt", "#999bab")
