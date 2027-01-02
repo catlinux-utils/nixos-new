@@ -32,6 +32,11 @@ switches; nixpkgs 26.11 stable + `pkgs.unstable` overlay; Lix; `nh` for rebuilds
   syncthing, hardening/fail2ban/monitoring, power, fprintd, peripherals,
   resolved-DoT, ollama, podman option, VS Code, KDE Connect, boot extras,
   quickshell bar replacing waybar, vendored `hyprland.lua`).
+- **bluevein**: Bluetooth key-sync systemd service for dual-boot (not in
+  nixpkgs; built from `github:meowrch/BlueVein`, uses its own NixOS module).
+  Rides `cfg.bluetooth.enable` on `desktop` — no separate `cfg.bluevein`
+  toggle. `services.bluevein.efiDevice` can be set per host to read
+  Windows-paired keys from the ESP.
 - **Phase 3**: GNOME/Hyprland home configs, dormant Plasma, CLI tools, theming
   (runtime matugen palette from wallpaper — superseded deferred Stylix).
 - **Phase 4**: manual-dispatch CI — fmt check, flake check, per-host toplevel

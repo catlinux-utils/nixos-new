@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "bluevein": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790942498,
+        "narHash": "sha256-YTjYZimw6nZqWD7b6YF92Q338qA44G4+wOeQ9sIzFOE=",
+        "owner": "meowrch",
+        "repo": "BlueVein",
+        "rev": "8a243b7a2124cfbb8ce3bd480f76cac67b979cb1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "meowrch",
+        "repo": "BlueVein",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1789760033,
@@ -239,6 +259,7 @@
     },
     "root": {
       "inputs": {
+        "bluevein": "bluevein",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
         "nixos-hardware": "nixos-hardware",

@@ -26,6 +26,12 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    # BlueVein: Bluetooth key-sync for dual-boot (not in nixpkgs; ships its own flake)
+    bluevein = {
+      url = "github:meowrch/BlueVein";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # per-host hardware quirks via specialArgs inputs (tracks master)
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 

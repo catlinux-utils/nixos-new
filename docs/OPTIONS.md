@@ -56,7 +56,7 @@ ollama, kdeconnect, printing, geolocation, tailscale.
 | `cfg.compat.appimage.enable` | AppImage via binfmt | ✓ | ✓ | – | – |
 | `cfg.firmware.enable` | fwupd + `hardware.enableRedistributableFirmware` (GPU/Wi-Fi/BT blobs, CPU microcode) | ✓ | ✓ | ✓ | – |
 | `cfg.storage.enable` | weekly fstrim + smartd | ✓ | ✓ | ✓ | – |
-| `cfg.bluetooth.enable` | bluez (battery reporting, auto-enable); blueman applet + GUI via home (gated on `cfg.desktop`) | ✓ | ✓ | – | – |
+| `cfg.bluetooth.enable` | bluez (battery reporting, auto-enable); blueman applet + GUI via home (gated on `cfg.desktop`); BlueVein dual-boot key-sync systemd service rides this switch | ✓ | ✓ | – | – |
 | `cfg.printing.enable` | CUPS + Avahi mDNS + SANE (scanner/lp groups) | ✓ | ✓ | – | – |
 | `cfg.geolocation.enable` | geoclue2 (night light, auto timezone) | ✓ | ✓ | – | – |
 | `cfg.tailscale.enable` | tailscaled (mesh client; `tailscale up` once per host) | ✓ | ✓ | ✓ | – |
