@@ -3,6 +3,7 @@
   inputs,
   lib,
   config,
+  pkgs,
   ...
 }:
 {
@@ -53,5 +54,22 @@
       autoGenerateKeys.enable = lib.mkIf config.cfg.boot.secureBoot.autoKeys.enable true;
       autoEnrollKeys.enable = lib.mkIf config.cfg.boot.secureBoot.autoKeys.enable true;
     };
+
+    # prepare-sb-auto-enroll runs `sbctl enroll-keys`, which requires
+    # /var/lib/sbctl/GUID. That file is created by generate-sb-keys
+    # (`sbctl create-keys`), but generate-sb-keys is condition-skipped whenever
+    # /var/lib/sbctl/keys already exists — so if keys exist without GUID
+    # (inconsistent state), prepare would fail with "open /var/lib/sbctl/GUID:
+    # no such file or directory". Require GUID before enrolling so the service
+    # skips gracefully instead of failing.
+    systemd.services.prepare-sb-auto-enroll = lib.mkIf config.cfg.boot.secureBoot.autoKeys.enable {
+      unitConfig.ConditionPathExists = lib.mkForce [
+        "${config.boot.lanzaboote.pkiBundle}/GUID"
+        "!${config.boot.loader.efi.efiSysMountPoint}/loader/keys/auto/PK.auth"
+        "!${config.boot.loader.efi.efiSysMountPoint}/loader/keys/auto/KEK.auth"
+        "!${config.boot.loader.efi.efiSysMountPoint}/loader/keys/auto/db.auth"
+      ];
+    };
+    environment.systemPackages = [ pkgs.sbctl ];
   };
 }
