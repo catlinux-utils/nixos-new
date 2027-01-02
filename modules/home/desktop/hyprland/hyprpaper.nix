@@ -14,7 +14,7 @@ in
       {
         services.hyprpaper.enable = true;
 
-        # 0.8 conf verbatim: HM renderer targets removed syntax; switching via wallswitch (protocol-incompatible pins, no IPC)
+        # 0.8 conf verbatim: HM renderer targets removed syntax; wallswitch switches via hyprctl IPC
         xdg.configFile."hypr/hyprpaper.conf".text = ''
           splash = false
           ipc = true

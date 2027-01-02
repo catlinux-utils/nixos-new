@@ -168,7 +168,7 @@ in
             printf '%s' "$base" | ${pkgs.jq}/bin/jq --arg k "$key" --arg c "$crop" '.[$k] = $c' > "$tmp"
             mv -f -- "$tmp" "$file"
           '')
-          # wallswitch: trim to monitor aspect, restart hyprpaper (pins protocol-incompatible, no IPC), re-render; fail-soft per step
+          # wallswitch: trim to monitor aspect, apply via hyprpaper IPC, re-render; fail-soft per step
           (pkgs.writeShellScriptBin "wallswitch" ''
             set -eu
             log="${cacheDir}/wallswitch.log"
@@ -207,21 +207,12 @@ in
               wallcrop-save "$src_key" "$crop" || true
             fi
             chmod 600 ${current}
-            # retry: restart can race previous stop job
-            ok=""
-            for attempt in 1 2 3 4 5; do
-              if systemctl --user restart hyprpaper.service; then
-                ok=1
-                break
-              fi
-              echo "[$(date +%T)] restart attempt $attempt failed, retrying" >> "$log"
-              sleep 1
-            done
-            if [ -n "$ok" ]; then
-              echo "[$(date +%T)] hyprpaper restarted" >> "$log"
+            # apply in place over IPC; systemd owns hyprpaper's lifecycle
+            if hyprctl hyprpaper wallpaper ",${current}" >> "$log" 2>&1; then
+              echo "[$(date +%T)] hyprpaper wallpaper applied" >> "$log"
             else
-              echo "[$(date +%T)] error: hyprpaper restart failed after 5 attempts" >> "$log"
-              note "hyprpaper restart failed — wallpaper may be stale"
+              echo "[$(date +%T)] error: hyprpaper IPC failed" >> "$log"
+              note "hyprpaper IPC failed — wallpaper may be stale"
             fi
             if ${pkgs.unstable.matugen}/bin/matugen image ${current} ${matugenFlags} >> "$log" 2>&1; then
               echo "[$(date +%T)] palette rendered" >> "$log"
@@ -358,7 +349,9 @@ in
           [templates.mako]
           input_path = "${./templates/mako.conf.tmpl}"
           output_path = "${cacheDir}/mako.conf"
-          post_hook = "makoctl reload || true"
+          # no dbus activation: mako starts after graphical-session.target, which
+          # waits on this unit, so an unguarded makoctl reload deadlocks 25s
+          post_hook = "${pkgs.procps}/bin/pgrep -x mako >/dev/null && makoctl reload || true"
 
           [templates.rofi]
           input_path = "${./templates/rofi.rasi.tmpl}"
