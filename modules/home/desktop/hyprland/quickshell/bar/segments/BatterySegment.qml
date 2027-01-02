@@ -1,8 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../.."
-import "../../ui"
+import "../../core"
+import "../../ui/bar"
+import "../../ui/controls"
 
 RowLayout {
     id: batterySegment
@@ -61,13 +62,13 @@ RowLayout {
     }
 
     BarIcon {
-        text: Utils.batteryIcon(batterySegment.perc, batterySegment.charging)
-        color: Utils.batteryIconColor(batterySegment.perc, batterySegment.charging)
+        text: Format.batteryIcon(batterySegment.perc, batterySegment.charging)
+        color: Format.batteryIconColor(batterySegment.perc, batterySegment.charging)
     }
 
     BarText {
         text: batterySegment.perc + "%"
-        color: Utils.batteryColor(batterySegment.perc, batterySegment.charging)
+        color: Format.batteryColor(batterySegment.perc, batterySegment.charging)
     }
 
 }

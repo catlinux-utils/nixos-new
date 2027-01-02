@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import "../.."
-import "../../ui"
+import "../../core"
+import "../../ui/bar"
+import "../../ui/controls"
 
 Item {
     id: volumeSegment
@@ -21,7 +22,7 @@ Item {
         spacing: 5
 
         BarIcon {
-            text: Utils.volumeIcon(volumeSegment.defaultSink?.audio?.muted ?? false, volumeSegment.defaultSink?.audio?.volume || 0)
+            text: Format.volumeIcon(volumeSegment.defaultSink?.audio?.muted ?? false, volumeSegment.defaultSink?.audio?.volume || 0)
             color: volumeSegment.defaultSink?.audio?.muted ? Theme.barDim : Theme.barIcon
         }
 

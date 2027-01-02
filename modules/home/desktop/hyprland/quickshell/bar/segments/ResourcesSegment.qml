@@ -1,8 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../.."
-import "../../ui"
+import "../../core"
+import "../../ui/bar"
+import "../../ui/controls"
 
 Item {
     id: resourcesSegment
@@ -124,25 +125,25 @@ Item {
         spacing: 5
 
         BarIcon {
-            text: Utils.cpuIcon(resourcesSegment.cpuUsage)
-            color: Utils.cpuIconColor(resourcesSegment.cpuUsage)
+            text: Format.cpuIcon(resourcesSegment.cpuUsage)
+            color: Format.cpuIconColor(resourcesSegment.cpuUsage)
         }
 
         BarText {
             text: resourcesSegment.cpuUsage + "%"
-            color: Utils.cpuColor(resourcesSegment.cpuUsage)
+            color: Format.cpuColor(resourcesSegment.cpuUsage)
         }
 
         MiniSeparator { }
 
         BarIcon {
-            text: Utils.memIcon(resourcesSegment.memUsage)
-            color: Utils.memIconColor(resourcesSegment.memUsage)
+            text: Format.memIcon(resourcesSegment.memUsage)
+            color: Format.memIconColor(resourcesSegment.memUsage)
         }
 
         BarText {
             text: resourcesSegment.memUsage + "%"
-            color: Utils.memColor(resourcesSegment.memUsage)
+            color: Format.memColor(resourcesSegment.memUsage)
         }
 
         MiniSeparator {
@@ -151,14 +152,14 @@ Item {
 
         BarIcon {
             visible: resourcesSegment.tempPath !== ""
-            text: Utils.tempIcon(resourcesSegment.cpuTemp)
-            color: Utils.tempIconColor(resourcesSegment.cpuTemp)
+            text: Format.tempIcon(resourcesSegment.cpuTemp)
+            color: Format.tempIconColor(resourcesSegment.cpuTemp)
         }
 
         BarText {
             visible: resourcesSegment.tempPath !== ""
             text: resourcesSegment.cpuTemp.toFixed(1) + "°C"
-            color: Utils.tempColor(resourcesSegment.cpuTemp)
+            color: Format.tempColor(resourcesSegment.cpuTemp)
         }
 
     }

@@ -2,17 +2,20 @@
 
 import Quickshell
 import Quickshell.Io
+import "core"
 import "bar"
-import "cc"
+import "overlays/command-center"
+import "overlays/keybinds"
+import "overlays/wallhaven"
 
 ShellRoot {
     Bar { }
 
     CommandCenter { }
 
-    KeybindsMenu { }
+    KeybindsOverlay { }
 
-    WallhavenMenu { }
+    WallhavenOverlay { }
 
     IpcHandler {
         target: "shell"

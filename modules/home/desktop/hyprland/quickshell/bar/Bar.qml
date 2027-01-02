@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import ".."
+import "../core"
+import "widgets"
 
 Variants {
     model: Quickshell.screens
@@ -60,8 +61,8 @@ Variants {
                 TrayBox { }
 
                 ClockBox {
-                    ccScreen: modelData
-                    onToggled: (scr) => AppState.toggleCc(scr)
+                    commandCenterScreen: modelData
+                    onToggled: (scr) => AppState.toggleCommandCenter(scr)
                 }
 
             }

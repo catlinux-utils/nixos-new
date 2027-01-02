@@ -1,8 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
-import "../.."
-import "../../ui"
+import "../../core"
+import "../../ui/bar"
+import "../../ui/controls"
 
 Item {
     id: micSegment
@@ -20,7 +21,7 @@ Item {
         spacing: 5
 
         BarIcon {
-            text: Utils.micIcon(micSegment.mic?.audio?.muted ?? false)
+            text: Format.micIcon(micSegment.mic?.audio?.muted ?? false)
             color: (micSegment.mic?.audio?.muted ?? false) ? Theme.barDim : Theme.barIcon
         }
 

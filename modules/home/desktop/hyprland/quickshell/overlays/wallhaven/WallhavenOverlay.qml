@@ -1,0 +1,699 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import "../../core"
+import "../../ui/command-center"
+import "../../ui/controls"
+
+Variants {
+    model: Quickshell.screens
+
+    PanelWindow {
+        id: wallhavenWindow
+
+        property var modelData
+        property var results: []
+        property var meta: ({})
+        property string status: ""
+        property bool loading: false
+        property string downloadingId: ""
+        property string seed: ""
+        property int currentPage: 1
+        property int activePage: 1
+        property int pendingPage: 0
+        property bool categoryGeneral: true
+        property bool categoryAnime: true
+        property bool categoryPeople: true
+        property string apiKey: ""
+        property bool keyPanelOpen: false
+        property string keyStatus: ""
+        property bool needsKey: false
+        readonly property bool hasApiKey: apiKey !== ""
+        readonly property string keyPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/wallhaven/api-key"
+        readonly property string keyPathDisplay: keyPath.replace(Quickshell.env("HOME"), "~")
+        readonly property int lastPage: meta && meta.last_page ? meta.last_page : 1
+        readonly property var purityOptions: [
+            {
+                "label": "SFW",
+                "value": "100"
+            },
+            {
+                "label": "SFW+Sketchy",
+                "value": "110"
+            },
+            {
+                "label": "All (NSFW)",
+                "value": "111"
+            }
+        ]
+
+        screen: modelData
+        visible: AppState.wallhavenOpen && AppState.wallhavenScreen === modelData.name
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        implicitWidth: 760
+        implicitHeight: wallhavenBox.implicitHeight
+
+        anchors {
+            top: true
+            right: true
+        }
+
+        margins {
+            top: (AppState.barTops[modelData.name] ?? 0) + Theme.barHeight
+            right: Theme.pad
+        }
+
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.namespace: "quickshell:wallhaven"
+
+        Component.onCompleted: probeKey()
+
+        onVisibleChanged: {
+            if (visible) {
+                probeKey();
+                if (results.length === 0 && !loading && !searchProc.running)
+                    runSearch(1);
+                Qt.callLater(() => {
+                    if (wallhavenWindow.visible)
+                        queryField.forceActiveFocus();
+                });
+            } else {
+                keyPanelOpen = false;
+                keyPanel.clear();
+                keyStatus = "";
+            }
+        }
+
+        function probeKey() {
+            keyProbe.running = false;
+            keyProbe.running = true;
+        }
+
+        function toggleKeyPanel() {
+            keyPanelOpen = !keyPanelOpen;
+            keyStatus = "";
+            if (keyPanelOpen)
+                keyPanel.focusField();
+            else
+                keyPanel.clear();
+        }
+
+        function sanitizeKey(s) {
+            return s.replace(/[^A-Za-z0-9]/g, "");
+        }
+
+        function saveKey(rawText) {
+            var k = sanitizeKey(rawText);
+            if (k === "") {
+                keyStatus = "Enter a valid API key";
+                return;
+            }
+            if (keySave.running)
+                return;
+            keyStatus = "Saving…";
+            keySave.pendingKey = k;
+            keySave.running = true;
+        }
+
+        function removeKey() {
+            if (keyDelete.running)
+                return;
+            keyStatus = "Removing…";
+            keyDelete.running = true;
+        }
+
+        function apiUrl(page) {
+            var params = [];
+            var q = queryField.text.trim();
+            if (q !== "")
+                params.push("q=" + encodeURIComponent(q));
+            var cats = (categoryGeneral ? "1" : "0") + (categoryAnime ? "1" : "0") + (categoryPeople ? "1" : "0");
+            params.push("categories=" + cats);
+            params.push("purity=" + purityFilter.current.value);
+            var minRes = resFilter.current.value;
+            if (minRes !== "")
+                params.push("atleast=" + minRes);
+            var ratio = ratioFilter.current.value;
+            if (ratio !== "")
+                params.push("ratios=" + ratio);
+            var sort = sortFilter.current.value;
+            if (sort === "relevance" && q === "")
+                sort = "toplist";
+            if (sort === "toplist") {
+                params.push("sorting=toplist");
+                params.push("topRange=1M");
+            } else if (sort === "random") {
+                params.push("sorting=random");
+                if (page > 1 && seed !== "")
+                    params.push("seed=" + encodeURIComponent(seed));
+            } else {
+                params.push("sorting=" + sort);
+            }
+            params.push("page=" + page);
+            return "https://wallhaven.cc/api/v1/search?" + params.join("&");
+        }
+
+        function runSearch(page) {
+            if (purityFilter.current.value === "111" && !hasApiKey) {
+                pendingPage = 0;
+                if (searchProc.running)
+                    searchProc.running = false;
+                seed = "";
+                results = [];
+                meta = ({});
+                loading = false;
+                currentPage = 1;
+                activePage = 1;
+                needsKey = true;
+                status = "Add a Wallhaven API key to search NSFW";
+                return;
+            }
+            if (searchProc.running) {
+                pendingPage = page;
+                return;
+            }
+            needsKey = false;
+            if (page === 1)
+                seed = "";
+            activePage = page;
+            currentPage = page;
+            loading = true;
+            status = "Searching…";
+            searchProc.response = "";
+            var cmd = ["curl", "-sSL", "--max-time", "25"];
+            if (purityFilter.current.value === "111" && apiKey !== "")
+                cmd.push("--get", "--data-urlencode", "apikey=" + encodeURIComponent(apiKey));
+            cmd.push(apiUrl(page));
+            searchProc.command = cmd;
+            searchProc.running = true;
+        }
+
+        function handleResponse(text) {
+            try {
+                var obj = JSON.parse(text);
+                if (obj.error) {
+                    results = [];
+                    meta = ({});
+                    status = "Wallhaven: " + obj.error;
+                    loading = false;
+                    return;
+                }
+                results = obj.data || [];
+                meta = obj.meta || {};
+                currentPage = meta.current_page || activePage;
+                seed = meta.seed || "";
+                var total = meta.total !== undefined ? meta.total : results.length;
+                status = total + " results";
+            } catch (e) {
+                results = [];
+                meta = ({});
+                status = "Search failed";
+            }
+            loading = false;
+        }
+
+        function toggleCategory(which) {
+            var count = (categoryGeneral ? 1 : 0) + (categoryAnime ? 1 : 0) + (categoryPeople ? 1 : 0);
+            if (which === "general") {
+                if (categoryGeneral && count === 1)
+                    return;
+                categoryGeneral = !categoryGeneral;
+            } else if (which === "anime") {
+                if (categoryAnime && count === 1)
+                    return;
+                categoryAnime = !categoryAnime;
+            } else {
+                if (categoryPeople && count === 1)
+                    return;
+                categoryPeople = !categoryPeople;
+            }
+            runSearch(1);
+        }
+
+        function download(entry, mode) {
+            if (downloadProcess.running || !entry || !entry.path)
+                return;
+            downloadingId = entry.id;
+            status = (mode === "apply" ? "Downloading + setting " : "Downloading ") + entry.id + "…";
+            downloadProcess.entryId = entry.id;
+            downloadProcess.mode = mode;
+            downloadProcess.command = ["wallhaven-get", entry.path, mode];
+            downloadProcess.running = true;
+        }
+
+        Shortcut {
+            sequence: "Escape"
+            onActivated: {
+                if (wallhavenWindow.keyPanelOpen) {
+                    wallhavenWindow.keyPanelOpen = false;
+                    keyPanel.clear();
+                } else {
+                    AppState.wallhavenOpen = false;
+                }
+            }
+        }
+
+        Process {
+            id: keyProbe
+
+            command: [
+                "sh",
+                "-c",
+                "f=\"$1\"; if [ -r \"$f\" ]; then tr -cd 'A-Za-z0-9' < \"$f\"; fi",
+                "sh",
+                wallhavenWindow.keyPath
+            ]
+            running: false
+
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    var k = text.trim();
+                    if (k !== wallhavenWindow.apiKey) {
+                        wallhavenWindow.apiKey = k;
+                        if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                            wallhavenWindow.runSearch(1);
+                    }
+                }
+            }
+        }
+
+        Process {
+            id: keySave
+
+            property string pendingKey: ""
+            running: false
+            stdinEnabled: true
+            command: [
+                "sh",
+                "-c",
+                "set -eu; IFS= read -r key; umask 077; mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp\"; printf '%s\\n' \"$key\" > \"$tmp\"; mv -f \"$tmp\" \"$1\"",
+                "sh",
+                wallhavenWindow.keyPath
+            ]
+
+            onStarted: keySave.write(keySave.pendingKey + "\n")
+            onExited: (exitCode, exitStatus) => {
+                if (exitCode === 0) {
+                    wallhavenWindow.apiKey = keySave.pendingKey;
+                    keyPanel.clear();
+                    wallhavenWindow.keyStatus = "Saved — NSFW unlocked";
+                    if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                        wallhavenWindow.runSearch(1);
+                } else {
+                    wallhavenWindow.keyStatus = "Could not save API key";
+                }
+                keySave.pendingKey = "";
+            }
+        }
+
+        Process {
+            id: keyDelete
+
+            command: ["rm", "-f", wallhavenWindow.keyPath]
+            running: false
+
+            onExited: (exitCode, exitStatus) => {
+                if (exitCode === 0) {
+                    wallhavenWindow.apiKey = "";
+                    keyPanel.clear();
+                    wallhavenWindow.keyStatus = "Removed — NSFW locked";
+                    if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                        wallhavenWindow.runSearch(1);
+                } else {
+                    wallhavenWindow.keyStatus = "Could not remove API key";
+                }
+            }
+        }
+
+        Process {
+            id: searchProc
+
+            property string response: ""
+            running: false
+
+            stdout: StdioCollector {
+                onStreamFinished: wallhavenWindow.handleResponse(text)
+            }
+
+            onExited: (exitCode, exitStatus) => {
+                if (exitCode !== 0) {
+                    if (wallhavenWindow.status === "Searching…")
+                        wallhavenWindow.status = "Search failed";
+                    wallhavenWindow.loading = false;
+                }
+                if (wallhavenWindow.pendingPage > 0) {
+                    var page = wallhavenWindow.pendingPage;
+                    wallhavenWindow.pendingPage = 0;
+                    wallhavenWindow.runSearch(page);
+                }
+            }
+        }
+
+        Process {
+            id: downloadProcess
+
+            property string entryId: ""
+            property string mode: "apply"
+            running: false
+
+            stdout: StdioCollector { }
+            stderr: StdioCollector { }
+
+            onExited: (exitCode, exitStatus) => {
+                if (exitCode === 0)
+                    wallhavenWindow.status = (downloadProcess.mode === "apply" ? "Applied " : "Saved ") + downloadProcess.entryId;
+                else
+                    wallhavenWindow.status = "Download failed";
+                wallhavenWindow.downloadingId = "";
+            }
+        }
+
+        Rectangle {
+            id: wallhavenBox
+
+            anchors.fill: parent
+            radius: 10
+            color: Theme.colBg
+            border.width: 0
+            implicitHeight: wallhavenColumn.implicitHeight + 20
+
+            ColumnLayout {
+                id: wallhavenColumn
+
+                anchors {
+                    fill: parent
+                    margins: 10
+                }
+
+                spacing: 8
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Text {
+                        text: "Wallhaven"
+                        color: Theme.col14
+                        font.pixelSize: Theme.fontSize + 1
+                        font.family: Theme.fontFamily
+                        font.bold: true
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: wallhavenWindow.status
+                        color: Theme.col1
+                        font.pixelSize: Theme.fontSize - 1
+                        font.family: Theme.fontFamily
+                        elide: Text.ElideRight
+                    }
+
+                    CommandCenterButton {
+                        glyph: "󰌋"
+                        active: wallhavenWindow.hasApiKey
+                        name: wallhavenWindow.hasApiKey ? "Wallhaven API key set (NSFW unlocked)" : "Add Wallhaven API key for NSFW"
+                        onActivate: () => wallhavenWindow.toggleKeyPanel()
+                    }
+
+                    CommandCenterButton {
+                        glyph: "‹"
+                        name: "Previous page"
+                        visible: wallhavenWindow.currentPage > 1
+                        onActivate: () => wallhavenWindow.runSearch(wallhavenWindow.currentPage - 1)
+                    }
+
+                    Text {
+                        text: wallhavenWindow.currentPage + " / " + wallhavenWindow.lastPage
+                        color: Theme.col5
+                        font.pixelSize: Theme.fontSize - 1
+                        font.family: Theme.fontFamily
+                    }
+
+                    CommandCenterButton {
+                        glyph: "›"
+                        name: "Next page"
+                        visible: wallhavenWindow.currentPage < wallhavenWindow.lastPage
+                        onActivate: () => wallhavenWindow.runSearch(wallhavenWindow.currentPage + 1)
+                    }
+
+                    CommandCenterButton {
+                        glyph: "󰅖"
+                        name: "Close"
+                        onActivate: () => AppState.wallhavenOpen = false
+                    }
+
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    SearchField {
+                        id: queryField
+
+                        Layout.fillWidth: true
+                        placeholderText: "Search wallhaven…"
+                        onAccepted: wallhavenWindow.runSearch(1)
+                        Keys.onEscapePressed: AppState.wallhavenOpen = false
+                    }
+
+                    CommandCenterButton {
+                        glyph: "󰍉"
+                        name: "Search"
+                        onActivate: () => wallhavenWindow.runSearch(1)
+                    }
+
+                }
+
+                ApiKeyPanel {
+                    id: keyPanel
+
+                    Layout.fillWidth: true
+                    visible: wallhavenWindow.keyPanelOpen
+                    hasApiKey: wallhavenWindow.hasApiKey
+                    keyPathDisplay: wallhavenWindow.keyPathDisplay
+                    status: wallhavenWindow.keyStatus
+                    onSaveRequested: (key) => wallhavenWindow.saveKey(key)
+                    onRemoveRequested: () => wallhavenWindow.removeKey()
+                    onCloseRequested: () => {
+                        wallhavenWindow.keyPanelOpen = false;
+                        wallhavenWindow.keyStatus = "";
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Text {
+                        text: "Type"
+                        color: Theme.col3
+                        font.pixelSize: Theme.fontSize - 1
+                        font.family: Theme.fontFamily
+                    }
+
+                    FilterChip {
+                        label: "General"
+                        selected: wallhavenWindow.categoryGeneral
+                        onToggled: wallhavenWindow.toggleCategory("general")
+                    }
+
+                    FilterChip {
+                        label: "Anime"
+                        selected: wallhavenWindow.categoryAnime
+                        onToggled: wallhavenWindow.toggleCategory("anime")
+                    }
+
+                    FilterChip {
+                        label: "People"
+                        selected: wallhavenWindow.categoryPeople
+                        onToggled: wallhavenWindow.toggleCategory("people")
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    CycleFilter {
+                        id: purityFilter
+
+                        label: "Purity"
+                        options: wallhavenWindow.purityOptions
+                        onChanged: wallhavenWindow.runSearch(1)
+                    }
+
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    CycleFilter {
+                        id: resFilter
+
+                        label: "Min"
+                        index: 3
+                        options: [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "1080p+",
+                                "value": "1920x1080"
+                            },
+                            {
+                                "label": "1440p+",
+                                "value": "2560x1440"
+                            },
+                            {
+                                "label": "4K+",
+                                "value": "3840x2160"
+                            }
+                        ]
+                        onChanged: wallhavenWindow.runSearch(1)
+                    }
+
+                    CycleFilter {
+                        id: ratioFilter
+
+                        label: "Ratio"
+                        index: 1
+                        options: [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "16:9",
+                                "value": "16x9"
+                            },
+                            {
+                                "label": "16:10",
+                                "value": "16x10"
+                            },
+                            {
+                                "label": "21:9",
+                                "value": "21x9"
+                            },
+                            {
+                                "label": "32:9",
+                                "value": "32x9"
+                            }
+                        ]
+                        onChanged: wallhavenWindow.runSearch(1)
+                    }
+
+                    CycleFilter {
+                        id: sortFilter
+
+                        label: "Sort"
+                        options: [
+                            {
+                                "label": "Top 1M",
+                                "value": "toplist"
+                            },
+                            {
+                                "label": "Relevance",
+                                "value": "relevance"
+                            },
+                            {
+                                "label": "Newest",
+                                "value": "date_added"
+                            },
+                            {
+                                "label": "Views",
+                                "value": "views"
+                            },
+                            {
+                                "label": "Favorites",
+                                "value": "favorites"
+                            },
+                            {
+                                "label": "Random",
+                                "value": "random"
+                            }
+                        ]
+                        onChanged: wallhavenWindow.runSearch(1)
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                }
+
+                Flickable {
+                    id: resultsFlick
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: wallhavenWindow.results.length === 0 ? 100 : Math.min(resultsGrid.implicitHeight, Math.max(160, (wallhavenWindow.modelData?.height ?? 1080) * 0.62))
+                    contentWidth: width
+                    contentHeight: resultsGrid.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ScrollBar.vertical: ScrollBar {
+                        id: vbar
+
+                        policy: ScrollBar.AsNeeded
+                        width: 4
+
+                        contentItem: Rectangle {
+                            implicitWidth: 4
+                            radius: 2
+                            color: Theme.col1
+                            opacity: vbar.pressed ? 0.9 : 0.5
+                        }
+
+                        background: Item { }
+
+                    }
+
+                    Grid {
+                        id: resultsGrid
+
+                        width: resultsFlick.width - 8
+                        columns: 3
+                        spacing: 8
+
+                        Repeater {
+                            model: wallhavenWindow.results
+
+                            WallpaperCard {
+                                entry: modelData
+                                working: wallhavenWindow.downloadingId === modelData.id
+                                width: (resultsGrid.width - resultsGrid.spacing * (resultsGrid.columns - 1)) / resultsGrid.columns
+                                onApplyRequested: wallhavenWindow.download(modelData, "apply")
+                                onDownloadRequested: wallhavenWindow.download(modelData, "download")
+                            }
+
+                        }
+
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: parent.top
+                        anchors.topMargin: 30
+                        visible: wallhavenWindow.results.length === 0
+                        text: wallhavenWindow.loading ? "Searching…" : (wallhavenWindow.needsKey ? "NSFW requires a Wallhaven API key — click the key button above to add one" : (wallhavenWindow.status === "Searching…" ? "" : "No results"))
+                        color: Theme.col3
+                        font.pixelSize: Theme.fontSize
+                        font.family: Theme.fontFamily
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
