@@ -5,6 +5,8 @@ import "segments"
 BarBox {
     id: statsBox
 
+    tint: Theme.col1
+    hoverAlpha: 0.18
     interactive: true
 
     VolumeSegment { id: volumeSegment }
