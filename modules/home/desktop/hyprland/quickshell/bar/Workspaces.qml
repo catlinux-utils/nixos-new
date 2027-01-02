@@ -32,9 +32,8 @@ Rectangle {
     Layout.leftMargin: Theme.pad
     Layout.preferredWidth: workspaceRow.implicitWidth + 12
     radius: 6
-    color: "transparent"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.35)
+    color: Qt.alpha(Theme.col1, 0.08)
+    border.width: 0
 
     MouseArea {
         anchors.fill: parent
@@ -68,7 +67,7 @@ Rectangle {
                 width: wsLabel.implicitWidth + 10
                 height: Theme.barHeight - 14
                 radius: 5
-                color: isActive ? Qt.alpha(Theme.col16, 0.40) : (hoverArea.containsPress ? Qt.rgba(1, 1, 1, 0.13) : (hoverArea.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"))
+                color: isActive ? Qt.alpha(Theme.col14, 0.45) : (hoverArea.containsPress ? Qt.alpha(Theme.col14, 0.35) : (hoverArea.containsMouse ? Qt.alpha(Theme.col14, 0.25) : "transparent"))
 
                 Behavior on color {
                     ColorAnimation {
@@ -82,7 +81,7 @@ Rectangle {
 
                     anchors.centerIn: parent
                     text: modelData.label
-                    color: isActive ? Theme.col15 : (hasWindows ? Theme.col15 : Theme.col1)
+                    color: isActive ? Theme.col14 : (hasWindows ? Theme.col14 : Theme.col1)
                     font.pixelSize: Theme.fontSize + 1
                     font.family: Theme.fontFamily
                     font.bold: isActive

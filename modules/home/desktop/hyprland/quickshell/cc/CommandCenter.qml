@@ -39,8 +39,7 @@ Variants {
             anchors.fill: parent
             radius: 10
             color: Theme.colBg
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.25)
+            border.width: 0
             implicitHeight: ccCol.implicitHeight + 20
 
             HoverHandler {

@@ -12,7 +12,8 @@ BarBox {
     signal toggled(var scr)
 
     Layout.rightMargin: Theme.pad
-    tint: Theme.col16
+    tint: Theme.col1
+    hoverAlpha: 0.18
     interactive: true
 
     Item {
@@ -34,7 +35,7 @@ BarBox {
 
             anchors.verticalCenter: parent.verticalCenter
             text: Qt.locale().toString(clock.date, "dddd - dd/MM/yyyy - hh:mm")
-            color: Theme.col16
+            color: Theme.col14
 
             SystemClock {
                 id: clock

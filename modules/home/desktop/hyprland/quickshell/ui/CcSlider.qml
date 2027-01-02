@@ -13,13 +13,13 @@ Slider {
         width: ccSlider.availableWidth
         height: 4
         radius: 2
-        color: Qt.alpha(Theme.col16, 0.15)
+        color: Qt.alpha(Theme.col1, 0.15)
 
         Rectangle {
             width: ccSlider.visualPosition * parent.width
             height: parent.height
             radius: 2
-            color: Theme.col16
+            color: Theme.col14
         }
 
     }
@@ -30,7 +30,7 @@ Slider {
         width: 12
         height: 12
         radius: 6
-        color: Theme.col15
+        color: Theme.col14
         border.width: 1
         border.color: Theme.colBg
     }

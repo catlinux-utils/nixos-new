@@ -13,16 +13,16 @@ BarBox {
     readonly property string author: player?.trackArtist ?? ""
 
     visible: title !== ""
-    tint: isPlaying ? Theme.col7 : Theme.col3
+    tint: isPlaying ? Theme.col14 : Theme.col3
 
     BarIcon {
         text: mediaBox.isPlaying ? "󰎈" : "󰏤"
-        color: mediaBox.isPlaying ? Theme.col7 : Theme.col3
+        color: mediaBox.isPlaying ? Theme.col14 : Theme.col3
     }
 
     BarText {
         text: mediaBox.author !== "" ? mediaBox.author + " - " + mediaBox.title : mediaBox.title
-        color: mediaBox.isPlaying ? Theme.col7 : Theme.col3
+        color: mediaBox.isPlaying ? Theme.col14 : Theme.col3
         Layout.maximumWidth: 300
         elide: Text.ElideRight
     }

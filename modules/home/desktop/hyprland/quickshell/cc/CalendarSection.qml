@@ -110,13 +110,13 @@ CcSection {
                 Rectangle {
                     anchors.fill: parent
                     radius: 5
-                    color: ccDay.isToday ? Qt.alpha(Theme.col16, 0.40) : "transparent"
+                    color: ccDay.isToday ? Qt.alpha(Theme.col14, 0.40) : "transparent"
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: modelData.day
-                    color: modelData.other ? Theme.col3 : (ccDay.isToday ? Theme.col15 : Theme.col14)
+                    color: modelData.other ? Theme.col3 : (ccDay.isToday ? Theme.col14 : Theme.col14)
                     font.pixelSize: Theme.fontSize - 1
                     font.family: Theme.fontFamily
                     font.bold: ccDay.isToday

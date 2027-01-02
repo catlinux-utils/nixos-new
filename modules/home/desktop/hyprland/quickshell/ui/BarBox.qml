@@ -8,6 +8,7 @@ Rectangle {
     default property alias content: boxRow.data
     property bool interactive: false
     property color tint: "white"
+    property real hoverAlpha: 0.55
 
     Layout.preferredHeight: Theme.barHeight - 8
     Layout.alignment: Qt.AlignVCenter
@@ -15,9 +16,8 @@ Rectangle {
     Layout.rightMargin: 3
     implicitWidth: boxRow.implicitWidth + 20
     radius: 6
-    color: interactive && boxHover.hovered ? Qt.alpha(tint, 0.10) : "transparent"
-    border.width: 1
-    border.color: Qt.alpha(tint, interactive && boxHover.hovered ? 0.55 : 0.35)
+    color: interactive && boxHover.hovered ? Qt.alpha(tint, hoverAlpha) : Qt.alpha(Theme.col1, 0.10)
+    border.width: 0
 
     Behavior on color {
         ColorAnimation {

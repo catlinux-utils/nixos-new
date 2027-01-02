@@ -23,7 +23,7 @@ CcSection {
             text: "󰎈"
             font.family: Theme.iconFont
             font.pixelSize: Theme.iconSize + 7
-            color: mediaSection.isPlaying ? Theme.col16 : Theme.col3
+            color: mediaSection.isPlaying ? Theme.col14 : Theme.col3
 
             Behavior on color {
                 ColorAnimation {
@@ -78,13 +78,13 @@ CcSection {
             Layout.fillWidth: true
             implicitHeight: 4
             radius: 2
-            color: Qt.alpha(Theme.col16, 0.15)
+            color: Qt.alpha(Theme.col1, 0.15)
 
             Rectangle {
                 width: parent.width * ((mediaSection.player && mediaSection.player.length > 0) ? Math.min(1, (mediaSection.player.position ?? 0) / mediaSection.player.length) : 0)
                 height: parent.height
                 radius: 2
-                color: Theme.col16
+                color: Theme.col14
             }
 
         }

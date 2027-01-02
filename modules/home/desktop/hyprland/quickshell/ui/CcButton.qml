@@ -14,7 +14,7 @@ Rectangle {
     implicitWidth: 34
     implicitHeight: 26
     radius: 5
-    color: btnMa.containsMouse ? Qt.alpha(Theme.col16, 0.30) : Qt.alpha(Theme.col16, 0.12)
+    color: btnMa.containsMouse ? Qt.alpha(Theme.col14, 0.30) : Qt.alpha(Theme.col14, 0.12)
 
     Behavior on color {
         ColorAnimation {
@@ -28,7 +28,7 @@ Rectangle {
         text: ccBtn.glyph
         font.family: Theme.iconFont
         font.pixelSize: Theme.iconSize
-        color: btnMa.containsMouse ? Theme.col15 : (ccBtn.active ? Theme.col7 : Theme.col14)
+        color: btnMa.containsMouse ? Theme.col14 : (ccBtn.active ? Theme.col11 : Theme.col14)
     }
 
     ToolTip {

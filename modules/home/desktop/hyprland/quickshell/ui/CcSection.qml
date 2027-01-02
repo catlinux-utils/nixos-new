@@ -9,9 +9,8 @@ Rectangle {
 
     Layout.fillWidth: true
     radius: 6
-    color: Qt.rgba(1, 1, 1, 0.05)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.15)
+    color: Qt.alpha(Theme.col1, 0.10)
+    border.width: 0
     implicitHeight: secCol.implicitHeight + 16
 
     ColumnLayout {
