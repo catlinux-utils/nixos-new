@@ -11,7 +11,7 @@
         "--password-store=gnome-libsecret"
         "--enable-accelerated-video-decode"
         "--disable-features=WaylandWpColorManagerV1"
-        "--enable-features=MiddleClickAutoscroll"
+        "--enable-features=MiddleClickAutoscroll,VaapiVideoDecoder,VaapiIgnoreDriverChecks,Vulkan,DefaultANGLEVulkan,VulkanFromANGLE"
       ];
     };
 
