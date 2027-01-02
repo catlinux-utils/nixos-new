@@ -9,4 +9,6 @@ ShellRoot {
 
     CommandCenter { }
 
+    KeybindsMenu { }
+
 }

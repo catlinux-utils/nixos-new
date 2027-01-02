@@ -60,6 +60,12 @@ CcSection {
             onActivate: () => btop.running = true
         }
 
+        CcButton {
+            glyph: "󰌌"
+            name: "Keybinds"
+            onActivate: () => AppState.toggleBinds()
+        }
+
     }
 
 }
