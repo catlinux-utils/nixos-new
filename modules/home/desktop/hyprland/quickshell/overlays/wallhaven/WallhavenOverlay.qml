@@ -30,6 +30,9 @@ Variants {
         property bool puritySfw: true
         property bool puritySketchy: true
         property bool purityNsfw: false
+        property string minRes: "3840x2160"
+        property string ratio: "16x9"
+        property string sortBy: "toplist"
         property string openFilter: ""
         property string apiKey: ""
         property bool keyPanelOpen: false
@@ -60,6 +63,100 @@ Variants {
                 labels.push("NSFW");
             return labels.join("+");
         }
+        readonly property var resolutionChoices: [
+            {
+                "label": "Any",
+                "value": ""
+            },
+            {
+                "label": "1080p+",
+                "value": "1920x1080"
+            },
+            {
+                "label": "1440p+",
+                "value": "2560x1440"
+            },
+            {
+                "label": "4K+",
+                "value": "3840x2160"
+            }
+        ]
+        readonly property var ratioChoices: [
+            {
+                "label": "Any",
+                "value": ""
+            },
+            {
+                "label": "16:9",
+                "value": "16x9"
+            },
+            {
+                "label": "16:10",
+                "value": "16x10"
+            },
+            {
+                "label": "21:9",
+                "value": "21x9"
+            },
+            {
+                "label": "32:9",
+                "value": "32x9"
+            }
+        ]
+        readonly property var sortChoices: [
+            {
+                "label": "Top 1M",
+                "value": "toplist"
+            },
+            {
+                "label": "Relevance",
+                "value": "relevance"
+            },
+            {
+                "label": "Newest",
+                "value": "date_added"
+            },
+            {
+                "label": "Views",
+                "value": "views"
+            },
+            {
+                "label": "Favorites",
+                "value": "favorites"
+            },
+            {
+                "label": "Random",
+                "value": "random"
+            }
+        ]
+        readonly property string resolutionSummary: optionLabel(resolutionChoices, minRes)
+        readonly property string ratioSummary: optionLabel(ratioChoices, ratio)
+        readonly property string sortSummary: optionLabel(sortChoices, sortBy)
+        readonly property var activeChoices: {
+            if (openFilter === "resolution")
+                return resolutionChoices;
+            if (openFilter === "ratio")
+                return ratioChoices;
+            if (openFilter === "sort")
+                return sortChoices;
+            return [];
+        }
+        readonly property string activeChoice: {
+            if (openFilter === "resolution")
+                return minRes;
+            if (openFilter === "ratio")
+                return ratio;
+            if (openFilter === "sort")
+                return sortBy;
+            return "";
+        }
+        readonly property string filterTitle: ({
+            "categories": "Type",
+            "purity": "Purity",
+            "resolution": "Resolution",
+            "ratio": "Ratio",
+            "sort": "Sort"
+        })[openFilter] ?? ""
 
         screen: modelData
         visible: AppState.wallhavenOpen && AppState.wallhavenScreen === modelData.name
@@ -139,6 +236,33 @@ Variants {
             keyDelete.running = true;
         }
 
+        function optionLabel(options, value) {
+            for (var i = 0; i < options.length; i++) {
+                if (options[i].value === value)
+                    return options[i].label;
+            }
+            return options.length > 0 ? options[0].label : "";
+        }
+
+        function chooseOption(filter, value) {
+            if (filter === "resolution") {
+                if (minRes === value)
+                    return;
+                minRes = value;
+            } else if (filter === "ratio") {
+                if (ratio === value)
+                    return;
+                ratio = value;
+            } else if (filter === "sort") {
+                if (sortBy === value)
+                    return;
+                sortBy = value;
+            } else {
+                return;
+            }
+            runSearch(1);
+        }
+
         function apiUrl(page) {
             var params = [];
             var q = queryField.text.trim();
@@ -148,13 +272,11 @@ Variants {
             params.push("categories=" + cats);
             var purity = (puritySfw ? "1" : "0") + (puritySketchy ? "1" : "0") + (purityNsfw ? "1" : "0");
             params.push("purity=" + purity);
-            var minRes = resFilter.current.value;
             if (minRes !== "")
                 params.push("atleast=" + minRes);
-            var ratio = ratioFilter.current.value;
             if (ratio !== "")
                 params.push("ratios=" + ratio);
-            var sort = sortFilter.current.value;
+            var sort = sortBy;
             if (sort === "relevance" && q === "")
                 sort = "toplist";
             if (sort === "toplist") {
@@ -523,13 +645,6 @@ Variants {
                     Layout.fillWidth: true
                     spacing: 6
 
-                    Text {
-                        text: "Type"
-                        color: Theme.col3
-                        font.pixelSize: Theme.fontSize - 1
-                        font.family: Theme.fontFamily
-                    }
-
                     MenuFilter {
                         label: "Type"
                         summary: wallhavenWindow.categorySummary
@@ -542,6 +657,37 @@ Variants {
                         summary: wallhavenWindow.puritySummary
                         open: wallhavenWindow.openFilter === "purity"
                         onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "purity" ? "" : "purity"
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    MenuFilter {
+                        label: "Resolution"
+                        summary: wallhavenWindow.resolutionSummary
+                        open: wallhavenWindow.openFilter === "resolution"
+                        onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "resolution" ? "" : "resolution"
+                    }
+
+                    MenuFilter {
+                        label: "Ratio"
+                        summary: wallhavenWindow.ratioSummary
+                        open: wallhavenWindow.openFilter === "ratio"
+                        onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "ratio" ? "" : "ratio"
+                    }
+
+                    MenuFilter {
+                        label: "Sort"
+                        summary: wallhavenWindow.sortSummary
+                        open: wallhavenWindow.openFilter === "sort"
+                        onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "sort" ? "" : "sort"
                     }
 
                     Item {
@@ -571,7 +717,7 @@ Variants {
                         spacing: 6
 
                         Text {
-                            text: wallhavenWindow.openFilter === "categories" ? "Type" : "Purity"
+                            text: wallhavenWindow.filterTitle
                             color: Theme.col3
                             font.pixelSize: Theme.fontSize - 1
                             font.family: Theme.fontFamily
@@ -619,6 +765,17 @@ Variants {
                             onToggled: wallhavenWindow.togglePurity("nsfw")
                         }
 
+                        Repeater {
+                            model: wallhavenWindow.activeChoices
+
+                            FilterChip {
+                                label: modelData.label
+                                selected: wallhavenWindow.activeChoice === modelData.value
+                                onToggled: wallhavenWindow.chooseOption(wallhavenWindow.openFilter, modelData.value)
+                            }
+
+                        }
+
                         Item {
                             Layout.fillWidth: true
                         }
@@ -629,105 +786,6 @@ Variants {
                             onActivate: wallhavenWindow.openFilter = ""
                         }
 
-                    }
-
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-
-                    CycleFilter {
-                        id: resFilter
-
-                        label: "Min"
-                        index: 3
-                        options: [
-                            {
-                                "label": "Any",
-                                "value": ""
-                            },
-                            {
-                                "label": "1080p+",
-                                "value": "1920x1080"
-                            },
-                            {
-                                "label": "1440p+",
-                                "value": "2560x1440"
-                            },
-                            {
-                                "label": "4K+",
-                                "value": "3840x2160"
-                            }
-                        ]
-                        onChanged: wallhavenWindow.runSearch(1)
-                    }
-
-                    CycleFilter {
-                        id: ratioFilter
-
-                        label: "Ratio"
-                        index: 1
-                        options: [
-                            {
-                                "label": "Any",
-                                "value": ""
-                            },
-                            {
-                                "label": "16:9",
-                                "value": "16x9"
-                            },
-                            {
-                                "label": "16:10",
-                                "value": "16x10"
-                            },
-                            {
-                                "label": "21:9",
-                                "value": "21x9"
-                            },
-                            {
-                                "label": "32:9",
-                                "value": "32x9"
-                            }
-                        ]
-                        onChanged: wallhavenWindow.runSearch(1)
-                    }
-
-                    CycleFilter {
-                        id: sortFilter
-
-                        label: "Sort"
-                        options: [
-                            {
-                                "label": "Top 1M",
-                                "value": "toplist"
-                            },
-                            {
-                                "label": "Relevance",
-                                "value": "relevance"
-                            },
-                            {
-                                "label": "Newest",
-                                "value": "date_added"
-                            },
-                            {
-                                "label": "Views",
-                                "value": "views"
-                            },
-                            {
-                                "label": "Favorites",
-                                "value": "favorites"
-                            },
-                            {
-                                "label": "Random",
-                                "value": "random"
-                            }
-                        ]
-                        onChanged: wallhavenWindow.runSearch(1)
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
                     }
 
                 }
