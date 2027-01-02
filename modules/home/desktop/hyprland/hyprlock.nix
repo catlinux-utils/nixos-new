@@ -30,8 +30,18 @@
 
       background {
           path = screenshot
-          blur_passes = 2
-          blur_size = 8
+          blur_passes = 4
+          blur_size = 16
+      }
+
+      label {
+          text = $TIME
+          font_color = $lockFg
+          font_family = JetBrainsMono Nerd Font
+          font_size = 96
+          position = 0, 120
+          halign = center
+          valign = center
       }
 
       input-field {
