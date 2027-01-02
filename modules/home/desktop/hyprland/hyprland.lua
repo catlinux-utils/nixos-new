@@ -146,37 +146,37 @@ function monitors_setup()
     end
 end
 
-hl.curve("snap", {       -- ease-out: no spring physics, zero bounce
-    type = "bezier", points = {{0, 0}, {0.58, 1}}
+hl.curve("snap", {       -- ease-out quint: smooth deceleration, zero bounce
+    type = "bezier", points = {{0.16, 1}, {0.3, 1}}
 })
-hl.curve("snap_fast", {  -- ease-out: no spring physics, zero bounce
-    type = "bezier", points = {{0, 0}, {0.58, 1}}
+hl.curve("snap_fast", {  -- quicker ease-out for exits
+    type = "bezier", points = {{0.25, 1}, {0.4, 1}}
 })
-hl.curve("snap_gentle", { -- ease-out: no spring physics, zero bounce
-    type = "bezier", points = {{0, 0}, {0.58, 1}}
+hl.curve("snap_gentle", { -- softer ease-out for fades
+    type = "bezier", points = {{0.33, 1}, {0.68, 1}}
 })
 
-hl.animation({ leaf = "global",  enabled = true, speed = 1, bezier = "snap" })
+hl.animation({ leaf = "global",  enabled = true, speed = 6, bezier = "snap" })
 
-hl.animation({ leaf = "border",  enabled = true, speed = 1, bezier = "snap_fast" })
+hl.animation({ leaf = "border",  enabled = true, speed = 5, bezier = "snap_fast" })
 
-hl.animation({ leaf = "windows",   enabled = true, speed = 1, bezier = "snap" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 1, bezier = "snap",   style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1, bezier = "snap_fast", style = "popin 92%" })
+hl.animation({ leaf = "windows",   enabled = true, speed = 6, bezier = "snap" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 6, bezier = "snap",   style = "popin 92%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 5, bezier = "snap_fast", style = "popin 92%" })
 
-hl.animation({ leaf = "fadeIn",  enabled = true, speed = 1, bezier = "snap_gentle" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1, bezier = "snap_fast" })
-hl.animation({ leaf = "fade",    enabled = true, speed = 1, bezier = "snap_gentle" })
+hl.animation({ leaf = "fadeIn",  enabled = true, speed = 6, bezier = "snap_gentle" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 5, bezier = "snap_fast" })
+hl.animation({ leaf = "fade",    enabled = true, speed = 6, bezier = "snap_gentle" })
 
-hl.animation({ leaf = "layers",    enabled = true, speed = 1, bezier = "snap" })
-hl.animation({ leaf = "layersIn",  enabled = true, speed = 1, bezier = "snap",   style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1, bezier = "snap_fast", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1, bezier = "snap_gentle" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1, bezier = "snap_fast" })
+hl.animation({ leaf = "layers",    enabled = true, speed = 5, bezier = "snap" })
+hl.animation({ leaf = "layersIn",  enabled = true, speed = 5, bezier = "snap",   style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 4, bezier = "snap_fast", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 5, bezier = "snap_gentle" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "snap_fast" })
 
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1, bezier = "snap_fast", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "snap_fast", style = "slide" })
 
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 1, bezier = "snap_gentle" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 5, bezier = "snap_gentle" })
 
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + SHIFT + C", hl.dsp.window.kill())
