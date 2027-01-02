@@ -27,6 +27,10 @@ Variants {
         property bool categoryGeneral: true
         property bool categoryAnime: true
         property bool categoryPeople: true
+        property bool puritySfw: true
+        property bool puritySketchy: true
+        property bool purityNsfw: false
+        property string openFilter: ""
         property string apiKey: ""
         property bool keyPanelOpen: false
         property string keyStatus: ""
@@ -35,20 +39,27 @@ Variants {
         readonly property string keyPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/wallhaven/api-key"
         readonly property string keyPathDisplay: keyPath.replace(Quickshell.env("HOME"), "~")
         readonly property int lastPage: meta && meta.last_page ? meta.last_page : 1
-        readonly property var purityOptions: [
-            {
-                "label": "SFW",
-                "value": "100"
-            },
-            {
-                "label": "SFW+Sketchy",
-                "value": "110"
-            },
-            {
-                "label": "All (NSFW)",
-                "value": "111"
-            }
-        ]
+        readonly property bool nsfwSelected: purityNsfw
+        readonly property string categorySummary: {
+            var labels = [];
+            if (categoryGeneral)
+                labels.push("General");
+            if (categoryAnime)
+                labels.push("Anime");
+            if (categoryPeople)
+                labels.push("People");
+            return labels.length === 3 ? "All" : labels.join(", ");
+        }
+        readonly property string puritySummary: {
+            var labels = [];
+            if (puritySfw)
+                labels.push("SFW");
+            if (puritySketchy)
+                labels.push("Sketchy");
+            if (purityNsfw)
+                labels.push("NSFW");
+            return labels.join("+");
+        }
 
         screen: modelData
         visible: AppState.wallhavenOpen && AppState.wallhavenScreen === modelData.name
@@ -86,6 +97,7 @@ Variants {
                 keyPanelOpen = false;
                 keyPanel.clear();
                 keyStatus = "";
+                openFilter = "";
             }
         }
 
@@ -134,7 +146,8 @@ Variants {
                 params.push("q=" + encodeURIComponent(q));
             var cats = (categoryGeneral ? "1" : "0") + (categoryAnime ? "1" : "0") + (categoryPeople ? "1" : "0");
             params.push("categories=" + cats);
-            params.push("purity=" + purityFilter.current.value);
+            var purity = (puritySfw ? "1" : "0") + (puritySketchy ? "1" : "0") + (purityNsfw ? "1" : "0");
+            params.push("purity=" + purity);
             var minRes = resFilter.current.value;
             if (minRes !== "")
                 params.push("atleast=" + minRes);
@@ -159,7 +172,7 @@ Variants {
         }
 
         function runSearch(page) {
-            if (purityFilter.current.value === "111" && !hasApiKey) {
+            if (nsfwSelected && !hasApiKey) {
                 pendingPage = 0;
                 if (searchProc.running)
                     searchProc.running = false;
@@ -186,7 +199,7 @@ Variants {
             status = "Searching…";
             searchProc.response = "";
             var cmd = ["curl", "-sSL", "--max-time", "25"];
-            if (purityFilter.current.value === "111" && apiKey !== "")
+            if (nsfwSelected && apiKey !== "")
                 cmd.push("--get", "--data-urlencode", "apikey=" + encodeURIComponent(apiKey));
             cmd.push(apiUrl(page));
             searchProc.command = cmd;
@@ -235,6 +248,24 @@ Variants {
             runSearch(1);
         }
 
+        function togglePurity(which) {
+            var count = (puritySfw ? 1 : 0) + (puritySketchy ? 1 : 0) + (purityNsfw ? 1 : 0);
+            if (which === "sfw") {
+                if (puritySfw && count === 1)
+                    return;
+                puritySfw = !puritySfw;
+            } else if (which === "sketchy") {
+                if (puritySketchy && count === 1)
+                    return;
+                puritySketchy = !puritySketchy;
+            } else {
+                if (purityNsfw && count === 1)
+                    return;
+                purityNsfw = !purityNsfw;
+            }
+            runSearch(1);
+        }
+
         function download(entry, mode) {
             if (downloadProcess.running || !entry || !entry.path)
                 return;
@@ -252,6 +283,8 @@ Variants {
                 if (wallhavenWindow.keyPanelOpen) {
                     wallhavenWindow.keyPanelOpen = false;
                     keyPanel.clear();
+                } else if (wallhavenWindow.openFilter !== "") {
+                    wallhavenWindow.openFilter = "";
                 } else {
                     AppState.wallhavenOpen = false;
                 }
@@ -275,7 +308,7 @@ Variants {
                     var k = text.trim();
                     if (k !== wallhavenWindow.apiKey) {
                         wallhavenWindow.apiKey = k;
-                        if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                        if (wallhavenWindow.visible && wallhavenWindow.nsfwSelected)
                             wallhavenWindow.runSearch(1);
                     }
                 }
@@ -302,7 +335,7 @@ Variants {
                     wallhavenWindow.apiKey = keySave.pendingKey;
                     keyPanel.clear();
                     wallhavenWindow.keyStatus = "Saved — NSFW unlocked";
-                    if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                    if (wallhavenWindow.visible && wallhavenWindow.nsfwSelected)
                         wallhavenWindow.runSearch(1);
                 } else {
                     wallhavenWindow.keyStatus = "Could not save API key";
@@ -322,7 +355,7 @@ Variants {
                     wallhavenWindow.apiKey = "";
                     keyPanel.clear();
                     wallhavenWindow.keyStatus = "Removed — NSFW locked";
-                    if (wallhavenWindow.visible && purityFilter.current.value === "111")
+                    if (wallhavenWindow.visible && wallhavenWindow.nsfwSelected)
                         wallhavenWindow.runSearch(1);
                 } else {
                     wallhavenWindow.keyStatus = "Could not remove API key";
@@ -497,34 +530,105 @@ Variants {
                         font.family: Theme.fontFamily
                     }
 
-                    FilterChip {
-                        label: "General"
-                        selected: wallhavenWindow.categoryGeneral
-                        onToggled: wallhavenWindow.toggleCategory("general")
+                    MenuFilter {
+                        label: "Type"
+                        summary: wallhavenWindow.categorySummary
+                        open: wallhavenWindow.openFilter === "categories"
+                        onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "categories" ? "" : "categories"
                     }
 
-                    FilterChip {
-                        label: "Anime"
-                        selected: wallhavenWindow.categoryAnime
-                        onToggled: wallhavenWindow.toggleCategory("anime")
-                    }
-
-                    FilterChip {
-                        label: "People"
-                        selected: wallhavenWindow.categoryPeople
-                        onToggled: wallhavenWindow.toggleCategory("people")
+                    MenuFilter {
+                        label: "Purity"
+                        summary: wallhavenWindow.puritySummary
+                        open: wallhavenWindow.openFilter === "purity"
+                        onToggled: wallhavenWindow.openFilter = wallhavenWindow.openFilter === "purity" ? "" : "purity"
                     }
 
                     Item {
                         Layout.fillWidth: true
                     }
 
-                    CycleFilter {
-                        id: purityFilter
+                }
 
-                        label: "Purity"
-                        options: wallhavenWindow.purityOptions
-                        onChanged: wallhavenWindow.runSearch(1)
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: wallhavenWindow.openFilter !== ""
+                    implicitHeight: visible ? filterMenuRow.implicitHeight + 14 : 0
+                    radius: 6
+                    color: Qt.alpha(Theme.col1, 0.10)
+
+                    RowLayout {
+                        id: filterMenuRow
+
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                            leftMargin: 7
+                            rightMargin: 7
+                        }
+
+                        spacing: 6
+
+                        Text {
+                            text: wallhavenWindow.openFilter === "categories" ? "Type" : "Purity"
+                            color: Theme.col3
+                            font.pixelSize: Theme.fontSize - 1
+                            font.family: Theme.fontFamily
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "categories"
+                            label: "General"
+                            selected: wallhavenWindow.categoryGeneral
+                            onToggled: wallhavenWindow.toggleCategory("general")
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "categories"
+                            label: "Anime"
+                            selected: wallhavenWindow.categoryAnime
+                            onToggled: wallhavenWindow.toggleCategory("anime")
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "categories"
+                            label: "People"
+                            selected: wallhavenWindow.categoryPeople
+                            onToggled: wallhavenWindow.toggleCategory("people")
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "purity"
+                            label: "SFW"
+                            selected: wallhavenWindow.puritySfw
+                            onToggled: wallhavenWindow.togglePurity("sfw")
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "purity"
+                            label: "Sketchy"
+                            selected: wallhavenWindow.puritySketchy
+                            onToggled: wallhavenWindow.togglePurity("sketchy")
+                        }
+
+                        FilterChip {
+                            visible: wallhavenWindow.openFilter === "purity"
+                            label: "NSFW"
+                            selected: wallhavenWindow.purityNsfw
+                            onToggled: wallhavenWindow.togglePurity("nsfw")
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        CommandCenterButton {
+                            glyph: "󰅖"
+                            name: "Close filter menu"
+                            onActivate: wallhavenWindow.openFilter = ""
+                        }
+
                     }
 
                 }
