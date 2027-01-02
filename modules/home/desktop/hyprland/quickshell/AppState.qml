@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
@@ -25,12 +26,16 @@ Singleton {
     property bool bindsOpen: false
     property var bindsScreen: null
     property var binds: []
+    // wallhaven browser overlay state (screen name)
+    property bool wallhavenOpen: false
+    property string wallhavenScreen: ""
     // bar y-offset per output (stacked bars sit above y=0)
     property var barTops: ({})
 
     function toggleCc(screen) {
         layerQuery.running = true;
         appState.bindsOpen = false;
+        appState.wallhavenOpen = false;
         if (appState.ccOpen && appState.ccScreen === screen) {
             appState.ccOpen = false;
             return ;
@@ -38,6 +43,34 @@ Singleton {
         appState.ccScreen = screen;
         appState.activePlayer?.positionChanged();
         appState.ccOpen = true;
+        refreshBinds();
+    }
+
+    function refreshBinds() {
+        bindsConfig.reload();
+        bindsConfig.waitForJob();
+        bindsQuery.running = false;
+        bindsQuery.running = true;
+    }
+
+    function shortcutFor(action) {
+        for (var i = 0; i < appState.binds.length; i++) {
+            if (appState.binds[i].action === action)
+                return appState.binds[i].combo;
+        }
+        return "";
+    }
+
+    // overlay target: command center screen, else the focused monitor
+    function activeScreen() {
+        if (appState.ccScreen)
+            return appState.ccScreen;
+        var name = Hyprland.focusedMonitor?.name ?? "";
+        var screens = Quickshell.screens;
+        for (var i = 0; i < screens.length; i++)
+            if (screens[i].name === name)
+                return screens[i];
+        return screens.length > 0 ? screens[0] : null;
     }
 
     function toggleBinds() {
@@ -45,13 +78,22 @@ Singleton {
             appState.bindsOpen = false;
             return ;
         }
-        appState.bindsScreen = appState.ccScreen;
+        appState.bindsScreen = activeScreen();
         appState.ccOpen = false;
+        appState.wallhavenOpen = false;
         appState.bindsOpen = true;
-        bindsConfig.reload();
-        bindsConfig.waitForJob();
-        bindsQuery.running = false;
-        bindsQuery.running = true;
+        refreshBinds();
+    }
+
+    function toggleWallhaven() {
+        if (appState.wallhavenOpen) {
+            appState.wallhavenOpen = false;
+            return;
+        }
+        appState.wallhavenScreen = activeScreen()?.name ?? "";
+        appState.ccOpen = false;
+        appState.bindsOpen = false;
+        appState.wallhavenOpen = true;
     }
 
     readonly property MprisPlayer activePlayer: Mpris.players.values.find((p) => p.isPlaying) ?? Mpris.players.values[0] ?? null
@@ -114,13 +156,18 @@ Singleton {
                         if (b.key === "" && b.keycode === 0)
                             continue;
                         var id = Utils.bindId(b);
-                        var desc = parsed[id];
-                        if (desc === undefined)
+                        var info = parsed[id];
+                        var desc = info && info.label ? info.label : null;
+                        var detail = info && info.detail ? info.detail : "";
+                        var category = info && info.category ? info.category : "";
+                        if (!desc) {
                             desc = (b.description && b.description !== "") ? b.description : Utils.bindAction(b.dispatcher);
+                            category = Utils.bindCategory(desc);
+                        }
                         var flags = [];
                         if (b.locked)
                             flags.push("locked");
-                        if (b.repeating)
+                        if (b.repeating || b.repeat)
                             flags.push("repeating");
                         if (b.release)
                             flags.push("release");
@@ -135,6 +182,8 @@ Singleton {
                         list.push({
                             "combo": Utils.bindCombo(b),
                             "action": desc,
+                            "detail": detail,
+                            "category": category,
                             "flags": flags.join(" · "),
                             "modmask": b.modmask,
                             "key": b.key || "",
@@ -155,11 +204,31 @@ Singleton {
                         return 5;
                     return 4;
                 }
+                function keyRank(k) {
+                    if (k === "")
+                        return 99;
+                    if (/^\d$/.test(k))
+                        return k === "0" ? 10 : parseInt(k, 10);
+                    var lower = k.toLowerCase();
+                    if (lower === "left")
+                        return 20;
+                    if (lower === "right")
+                        return 21;
+                    if (lower === "up")
+                        return 22;
+                    if (lower === "down")
+                        return 23;
+                    return 30;
+                }
                 list.sort(function(a, b) {
                     var ra = rank(a.modmask);
                     var rb = rank(b.modmask);
                     if (ra !== rb)
                         return ra - rb;
+                    var ka = keyRank(a.key);
+                    var kb = keyRank(b.key);
+                    if (ka !== kb)
+                        return ka - kb;
                     if (a.key !== b.key)
                         return a.key < b.key ? -1 : 1;
                     return 0;

@@ -125,7 +125,7 @@ Item {
 
         BarIcon {
             text: Utils.cpuIcon(resourcesSegment.cpuUsage)
-            color: Utils.cpuColor(resourcesSegment.cpuUsage)
+            color: Utils.cpuIconColor(resourcesSegment.cpuUsage)
         }
 
         BarText {
@@ -137,7 +137,7 @@ Item {
 
         BarIcon {
             text: Utils.memIcon(resourcesSegment.memUsage)
-            color: Utils.memColor(resourcesSegment.memUsage)
+            color: Utils.memIconColor(resourcesSegment.memUsage)
         }
 
         BarText {
@@ -152,7 +152,7 @@ Item {
         BarIcon {
             visible: resourcesSegment.tempPath !== ""
             text: Utils.tempIcon(resourcesSegment.cpuTemp)
-            color: Utils.tempColor(resourcesSegment.cpuTemp)
+            color: Utils.tempIconColor(resourcesSegment.cpuTemp)
         }
 
         BarText {

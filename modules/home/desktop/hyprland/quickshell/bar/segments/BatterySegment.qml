@@ -62,7 +62,7 @@ RowLayout {
 
     BarIcon {
         text: Utils.batteryIcon(batterySegment.perc, batterySegment.charging)
-        color: Utils.batteryColor(batterySegment.perc, batterySegment.charging)
+        color: Utils.batteryIconColor(batterySegment.perc, batterySegment.charging)
     }
 
     BarText {

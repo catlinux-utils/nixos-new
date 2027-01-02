@@ -17,7 +17,7 @@ Variants {
         visible: AppState.ccOpen && AppState.ccScreen === modelData
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        implicitWidth: 340
+        implicitWidth: 360
         implicitHeight: ccBox.implicitHeight
 
         anchors {
@@ -54,7 +54,7 @@ Variants {
                     margins: 10
                 }
 
-                spacing: 10
+                spacing: 8
 
                 MediaSection {
                     visible: AppState.activePlayer !== null

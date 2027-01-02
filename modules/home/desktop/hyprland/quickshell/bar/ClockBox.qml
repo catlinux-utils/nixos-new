@@ -35,7 +35,7 @@ BarBox {
 
             anchors.verticalCenter: parent.verticalCenter
             text: Qt.locale().toString(clock.date, "dddd - dd/MM/yyyy - hh:mm")
-            color: Theme.col14
+            color: Theme.barText
 
             SystemClock {
                 id: clock

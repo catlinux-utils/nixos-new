@@ -64,4 +64,19 @@ Singleton {
   readonly property color col15: pick("bright", "#edf0fc")
   readonly property color col16: pick("bright", "#dbe0f5")
   readonly property color colUrgent: pick("urgent", "#f38ba8")
+
+  // right-hand bar area: fixed high lightness keeps text bright regardless of
+  // the wallpaper palette, while the hue still follows the theme accents
+  function barTint(accent, saturation, lightness) {
+    var h = accent.hslHue;
+    if (h < 0)
+      h = 0.65;
+    return Qt.hsla(h, saturation, lightness, 1);
+  }
+
+  readonly property color barText: barTint(col14, 0.42, 0.86)
+  readonly property color barDim: barTint(col3, 0.24, 0.66)
+  readonly property color barIcon: barTint(col14, 0.62, 0.76)
+  readonly property color barWarn: barTint(col11, 0.68, 0.64)
+  readonly property color barUrgent: "#f58b9c"
 }

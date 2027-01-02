@@ -29,41 +29,67 @@ CcSection {
         running: false
     }
 
-    Row {
-        Layout.alignment: Qt.AlignHCenter
-        spacing: 8
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 2
+        columnSpacing: 6
+        rowSpacing: 6
 
-        CcButton {
+        CcActionTile {
+            Layout.fillWidth: true
             glyph: "󰄀"
-            name: "Screenshot"
+            label: "Screenshot"
+            detail: "Region capture"
+            shortcut: AppState.shortcutFor("Screenshot region")
             onActivate: () => ccScreenshot.running = true
         }
 
-        CcButton {
+        CcActionTile {
+            Layout.fillWidth: true
             glyph: "󰌾"
-            name: "Lock"
+            label: "Lock"
+            detail: "Lock session"
+            shortcut: AppState.shortcutFor("Lock screen")
             onActivate: () => ccLock.running = true
         }
 
-        CcButton {
+        CcActionTile {
+            Layout.fillWidth: true
             glyph: AppState.idleInhibited ? "󰅶" : "󰅵"
+            label: "Inhibit idle"
+            detail: AppState.idleInhibited ? "On — click to allow" : "Off — click to inhibit"
+            shortcut: AppState.shortcutFor("Toggle idle inhibit")
             active: AppState.idleInhibited
-            name: AppState.idleInhibited ? "Allow idle" : "Inhibit idle"
             onActivate: () => {
                 AppState.idleInhibited = !AppState.idleInhibited;
             }
         }
 
-        CcButton {
+        CcActionTile {
+            Layout.fillWidth: true
             glyph: "󰻠"
-            name: "System resources"
+            label: "System resources"
+            detail: "Launch btop"
+            shortcut: AppState.shortcutFor("Launch btop")
             onActivate: () => btop.running = true
         }
 
-        CcButton {
+        CcActionTile {
+            Layout.fillWidth: true
             glyph: "󰌌"
-            name: "Keybinds"
+            label: "Keybinds"
+            detail: "Shortcut reference"
+            shortcut: AppState.shortcutFor("Show keybinds")
             onActivate: () => AppState.toggleBinds()
+        }
+
+        CcActionTile {
+            Layout.fillWidth: true
+            glyph: "󰋩"
+            label: "Wallhaven"
+            detail: "Wallpaper browser"
+            shortcut: AppState.shortcutFor("Wallhaven browser")
+            onActivate: () => AppState.toggleWallhaven()
         }
 
     }

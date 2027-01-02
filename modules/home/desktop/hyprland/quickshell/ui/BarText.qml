@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 
 Text {
-    color: Theme.col14
+    color: Theme.barText
     font.pixelSize: Theme.fontSize
     font.family: Theme.fontFamily
     font.bold: true

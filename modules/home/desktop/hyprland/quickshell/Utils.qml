@@ -4,21 +4,40 @@ import Quickshell
 
 Singleton {
     function tempColor(t) {
-        return t >= 85 ? Theme.colUrgent : (t >= 70 ? Theme.col11 : Theme.col14);
+        return t >= 85 ? Theme.barUrgent : (t >= 70 ? Theme.barWarn : Theme.barText);
     }
 
     function cpuColor(u) {
-        return u >= 85 ? Theme.colUrgent : (u >= 70 ? Theme.col11 : Theme.col14);
+        return u >= 85 ? Theme.barUrgent : (u >= 70 ? Theme.barWarn : Theme.barText);
     }
 
     function memColor(u) {
-        return u >= 90 ? Theme.colUrgent : (u >= 75 ? Theme.col11 : Theme.col14);
+        return u >= 90 ? Theme.barUrgent : (u >= 75 ? Theme.barWarn : Theme.barText);
     }
 
     function batteryColor(p, charging) {
         if (charging)
-            return Theme.col14;
-        return p <= 15 ? Theme.colUrgent : (p <= 30 ? Theme.col11 : Theme.col14);
+            return Theme.barText;
+        return p <= 15 ? Theme.barUrgent : (p <= 30 ? Theme.barWarn : Theme.barText);
+    }
+
+    // icons get the stronger accent variant of the same status colors
+    function tempIconColor(t) {
+        return t >= 85 ? Theme.barUrgent : (t >= 70 ? Theme.barWarn : Theme.barIcon);
+    }
+
+    function cpuIconColor(u) {
+        return u >= 85 ? Theme.barUrgent : (u >= 70 ? Theme.barWarn : Theme.barIcon);
+    }
+
+    function memIconColor(u) {
+        return u >= 90 ? Theme.barUrgent : (u >= 75 ? Theme.barWarn : Theme.barIcon);
+    }
+
+    function batteryIconColor(p, charging) {
+        if (charging)
+            return Theme.barIcon;
+        return p <= 15 ? Theme.barUrgent : (p <= 30 ? Theme.barWarn : Theme.barIcon);
     }
 
     function batteryIcon(p, charging) {
@@ -328,7 +347,65 @@ Singleton {
             return obj;
         }
 
-        function verboseAction(name, darg) {
+        function action(label, category, detail) {
+            return {
+                "label": label,
+                "category": category,
+                "detail": detail || ""
+            };
+        }
+
+        function describeCommand(cmd) {
+            var trimmed = (cmd || "").trim();
+            var detail = trimmed;
+            if (/qs\s+ipc\s+call\s+shell\s+toggleIdle/.test(trimmed))
+                return action("Toggle idle inhibit", "System", detail);
+            if (/qs\s+ipc\s+call\s+shell\s+toggleBinds/.test(trimmed))
+                return action("Show keybinds", "System", detail);
+            if (/qs\s+ipc\s+call\s+shell\s+toggleWallhaven/.test(trimmed))
+                return action("Wallhaven browser", "Applications", detail);
+            if (/hyprshutdown|uwsm\s+stop/.test(trimmed))
+                return action("Shutdown / session menu", "System", detail);
+            if (/loginctl\s+lock-session/.test(trimmed))
+                return action("Lock screen", "System", detail);
+            if (/hyprshot/.test(trimmed))
+                return action("Screenshot region", "System", detail);
+            if (/killall\s+rofi|rofi\s+(-show\s+)?drun|rofi\s+/.test(trimmed))
+                return action("Application launcher", "Applications", detail);
+            if (/playerctl\s+next/.test(trimmed))
+                return action("Next track", "Media & devices", detail);
+            if (/playerctl\s+previous/.test(trimmed))
+                return action("Previous track", "Media & devices", detail);
+            if (/playerctl\s+play-pause/.test(trimmed))
+                return action("Play / pause", "Media & devices", detail);
+            if (/wpctl\s+set-volume.*5%\+/.test(trimmed))
+                return action("Volume up", "Media & devices", detail);
+            if (/wpctl\s+set-volume.*5%-/.test(trimmed))
+                return action("Volume down", "Media & devices", detail);
+            if (/wpctl\s+set-mute.*DEFAULT_AUDIO_SOURCE/.test(trimmed))
+                return action("Toggle mic mute", "Media & devices", detail);
+            if (/wpctl\s+set-mute.*DEFAULT_AUDIO_SINK/.test(trimmed))
+                return action("Toggle mute", "Media & devices", detail);
+            if (/brightnessctl.*5%\+/.test(trimmed))
+                return action("Brightness up", "Media & devices", detail);
+            if (/brightnessctl.*5%-/.test(trimmed))
+                return action("Brightness down", "Media & devices", detail);
+            var launch = /uwsm\s+app\s+--\s+([^\s'"]+)/.exec(trimmed);
+            if (launch) {
+                var app = launch[1].replace(/\.desktop$/, "");
+                var names = {
+                    "kitty": "Kitty terminal",
+                    "brave-browser": "Brave",
+                    "code": "VS Code",
+                    "nemo": "Files (Nemo)",
+                    "waypaper": "Wallpaper picker"
+                };
+                return action("Launch " + (names[app] || app), "Applications", detail);
+            }
+            return action("Run command", "Applications", detail);
+        }
+
+        function describeAction(name, darg) {
             var argStr = (darg || "").trim();
             var strArg = null;
             var tbl = null;
@@ -339,39 +416,51 @@ Singleton {
                 tbl = parseTable(argStr);
             }
             var fixed = {
-                "window.close": "Close active window",
-                "window.kill": "Force-close active window",
-                "window.float": "Toggle floating window",
-                "window.fullscreen": "Toggle fullscreen",
-                "window.drag": "Drag window",
-                "window.resize": "Resize window"
+                "window.close": [ "Close active window", "Windows" ],
+                "window.kill": [ "Force-close active window", "Windows" ],
+                "window.float": [ "Toggle floating window", "Windows" ],
+                "window.fullscreen": [ "Toggle fullscreen", "Windows" ],
+                "window.drag": [ "Drag window", "Windows" ],
+                "window.resize": [ "Resize window", "Windows" ]
             };
             if (fixed[name] !== undefined)
-                return fixed[name];
-            if (name === "layout")
-                return strArg ? "Layout: " + strArg : "Layout";
+                return action(fixed[name][0], fixed[name][1]);
+            if (name === "layout") {
+                var layoutLabels = {
+                    "togglesplit": "Toggle split layout"
+                };
+                return action(layoutLabels[strArg] || (strArg ? "Layout: " + strArg : "Layout"), "Windows", strArg || "");
+            }
             if (name === "exec_cmd" || name === "exec_raw")
-                return "Run: " + (strArg || "");
+                return describeCommand(strArg || "");
             if (name === "focus") {
                 if (tbl) {
                     if (tbl.direction)
-                        return "Focus " + tbl.direction;
-                    if (tbl.workspace !== undefined)
-                        return "Focus workspace " + tbl.workspace;
+                        return action("Focus " + tbl.direction, "Focus & move");
+                    if (tbl.workspace !== undefined) {
+                        var ws = String(tbl.workspace);
+                        if (ws === "previous")
+                            return action("Previous workspace", "Workspaces");
+                        if (ws === "+1")
+                            return action("Next workspace", "Workspaces");
+                        if (ws === "-1")
+                            return action("Previous workspace", "Workspaces");
+                        return action("Focus workspace " + ws, "Workspaces");
+                    }
                 }
-                return "Focus";
+                return action("Focus", "Focus & move");
             }
             if (name === "window.move" && tbl) {
                 if (tbl.direction)
-                    return "Move window " + tbl.direction;
+                    return action("Move window " + tbl.direction, "Focus & move");
                 if (tbl.workspace !== undefined) {
-                    var s = "Move window to workspace " + tbl.workspace;
+                    var s = "Move to workspace " + tbl.workspace;
                     if (tbl.follow === "false")
-                        s += " (stay here)";
-                    return s;
+                        s += " (no follow)";
+                    return action(s, "Workspaces");
                 }
             }
-            return name.replace(/\./g, " ");
+            return action(name.replace(/\./g, " "), "Other");
         }
 
         var map = {};
@@ -384,9 +473,27 @@ Singleton {
             var dm = /^hl\.dsp\.([\w.]+)\s*\(([\s\S]*)\)$/.exec((args[1] || "").trim());
             if (!dm)
                 continue;
-            map[canonicalCombo(keys)] = verboseAction(dm[1], dm[2]);
+            map[canonicalCombo(keys)] = describeAction(dm[1], dm[2]);
         }
         return map;
+    }
+
+    function bindCategory(action) {
+        if (!action)
+            return "Other";
+        if (/workspace/i.test(action))
+            return "Workspaces";
+        if (/^(Focus|Move window)\b/i.test(action))
+            return "Focus & move";
+        if (/volume|brightness|mute|track|play|pause/i.test(action))
+            return "Media & devices";
+        if (/lock|shutdown|session|screenshot/i.test(action))
+            return "System";
+        if (/window|fullscreen|float|split|layout/i.test(action))
+            return "Windows";
+        if (/Run|Launch|launcher|wallpaper/i.test(action))
+            return "Applications";
+        return "Other";
     }
 
     // MprisPlayer reports position/length in seconds (ms precision)

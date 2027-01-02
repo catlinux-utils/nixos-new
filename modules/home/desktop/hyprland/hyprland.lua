@@ -200,6 +200,11 @@ hl.bind("SUPER + R", hl.dsp.exec_cmd(
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("uwsm app -- waypaper"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z"))
 
+hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd("qs ipc call shell toggleIdle"))
+hl.bind("SUPER + SHIFT + K", hl.dsp.exec_cmd("qs ipc call shell toggleBinds"))
+hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs ipc call shell toggleWallhaven"))
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("sh -c 'pidof btop >/dev/null || uwsm app -- btop.desktop'"))
+
 hl.bind("SUPER + left", hl.dsp.focus({
     direction = "left"
 }))

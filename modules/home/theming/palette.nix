@@ -60,6 +60,43 @@ in
               note "palette render failed — check $log"
             fi
           '')
+          # wallhaven-get <url> [apply|download]: save to waypaper folder, optionally switch
+          (pkgs.writeShellScriptBin "wallhaven-get" ''
+            set -eu
+            if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+              echo "usage: wallhaven-get <url> [apply|download]" >&2
+              exit 2
+            fi
+            url="$1"
+            mode="''${2:-apply}"
+            dir="${homeDir}/Pictures/Wallpapers"
+            name="''${url##*/}"
+            name="''${name%%\?*}"
+            case "$name" in
+              "" | .* | */*)
+                echo "wallhaven-get: bad url: $url" >&2
+                exit 1
+                ;;
+            esac
+            mkdir -p "$dir"
+            dest="$dir/$name"
+            if [ ! -f "$dest" ]; then
+              tmp="$dir/.$name.part"
+              if ! ${pkgs.curl}/bin/curl -fsSL --retry 2 --max-time 120 -o "$tmp" "$url"; then
+                rm -f "$tmp"
+                echo "download failed: $url" >&2
+                exit 1
+              fi
+              mv -f "$tmp" "$dest"
+            fi
+            if [ "$mode" = "apply" ]; then
+              if ! command -v wallswitch >/dev/null; then
+                echo "wallhaven-get: wallswitch not found" >&2
+                exit 1
+              fi
+              wallswitch "$dest"
+            fi
+          '')
         ];
 
         home.file = lib.listToAttrs (

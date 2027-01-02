@@ -22,12 +22,12 @@ Item {
 
         BarIcon {
             text: Utils.volumeIcon(volumeSegment.defaultSink?.audio?.muted ?? false, volumeSegment.defaultSink?.audio?.volume || 0)
-            color: volumeSegment.defaultSink?.audio?.muted ? Theme.col3 : Theme.col14
+            color: volumeSegment.defaultSink?.audio?.muted ? Theme.barDim : Theme.barIcon
         }
 
         BarText {
             text: Math.floor((volumeSegment.defaultSink?.audio?.volume || 0) * 100) + "%"
-            color: volumeSegment.defaultSink?.audio?.muted ? Theme.col3 : Theme.col14
+            color: volumeSegment.defaultSink?.audio?.muted ? Theme.barDim : Theme.barText
         }
 
     }

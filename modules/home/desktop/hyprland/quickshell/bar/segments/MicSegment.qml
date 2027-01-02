@@ -21,7 +21,7 @@ Item {
 
         BarIcon {
             text: Utils.micIcon(micSegment.mic?.audio?.muted ?? false)
-            color: (micSegment.mic?.audio?.muted ?? false) ? Theme.col3 : Theme.col14
+            color: (micSegment.mic?.audio?.muted ?? false) ? Theme.barDim : Theme.barIcon
         }
 
     }

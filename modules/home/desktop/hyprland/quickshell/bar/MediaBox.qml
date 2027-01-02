@@ -17,12 +17,12 @@ BarBox {
 
     BarIcon {
         text: mediaBox.isPlaying ? "󰎈" : "󰏤"
-        color: mediaBox.isPlaying ? Theme.col14 : Theme.col3
+        color: mediaBox.isPlaying ? Theme.barIcon : Theme.barDim
     }
 
     BarText {
         text: mediaBox.author !== "" ? mediaBox.author + " - " + mediaBox.title : mediaBox.title
-        color: mediaBox.isPlaying ? Theme.col14 : Theme.col3
+        color: mediaBox.isPlaying ? Theme.barText : Theme.barDim
         Layout.maximumWidth: 300
         elide: Text.ElideRight
     }
