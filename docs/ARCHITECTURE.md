@@ -78,13 +78,24 @@ switch) so headless hosts carry no GUI software.
   be overwritten at runtime). Running wallpaper is a copied state file
   (`~/.local/state/theming/current`), seeded once from
   `cfg.home.theming.wallpaper`; `wallswitch` overwrites it and re-renders.
-  `Theme.qml` reads the palette JSON with hardcoded fallbacks. The quickshell
-  background switcher overlay (`SUPER+SHIFT+W`) lists local picks from
-  `~/Pictures/Wallpapers/` and applies them through `wallswitch`. The
-  command center also hosts a Wallhaven browser (search +
-  category/purity/resolution/ratio/sort filters) that saves picks to
-  `~/Pictures/Wallpapers/` via `wallhaven-get` and can apply them through
-  `wallswitch`; saved filenames include the wallpaper's top tags (fetched
+  `wallswitch` runs the image through `walltrim` to center-crop it to the
+  target monitor aspect ratio (the overlay passes its screen size; the CLI
+  defaults to the focused Hyprland monitor) and leaves it as-is when the
+  proportions already match. Applying an image with different proportions
+  from a switcher opens the full-screen trim editor instead: the selected
+  monitor-aspect crop region can be dragged and resized before
+  `walltrim`/`wallswitch` apply that explicit crop; each tile/card also has
+  a trim button for a custom crop regardless of ratio. Confirming hides the
+  switcher UI immediately; chosen crops are saved per image path/Wallhaven
+  URL in `~/.local/state/theming/crops.json` so later clicks apply the saved
+  cut directly, and trimmed output is cached under `~/.cache/theming/trim/`.
+  `Theme.qml` reads the palette JSON with hardcoded fallbacks. The quickshell background switcher
+  overlay (`SUPER+SHIFT+W`) lists local picks from `~/Pictures/Wallpapers/`
+  and applies them through `wallswitch`. The command center also hosts a
+  Wallhaven browser (search + composable category/purity/resolution/ratio/
+  sort filters) that saves picks to `~/Pictures/Wallpapers/` via
+  `wallhaven-get` and can apply them through `wallswitch`; saved filenames
+  include the wallpaper's top tags (fetched
   from the Wallhaven API), all tags are embedded in the file's XMP Subject
   metadata, purity is stored in XMP Label, and the background switcher
   searches both and can hide or blur NSFW entries; the helper also works

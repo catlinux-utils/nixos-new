@@ -32,6 +32,12 @@ Singleton {
     // local background switcher overlay state (screen name)
     property bool backgroundOpen: false
     property string backgroundScreen: ""
+    // trim crop editor overlay state (screen name + request)
+    property bool trimOpen: false
+    property string trimScreen: ""
+    property var trimRequest: ({})
+    // saved crop regions (key = image path or Wallhaven URL)
+    property var savedCrops: ({})
     // bar y-offset per output (stacked bars sit above y=0)
     property var barTops: ({})
 
@@ -40,6 +46,7 @@ Singleton {
         appState.bindsOpen = false;
         appState.wallhavenOpen = false;
         appState.backgroundOpen = false;
+        appState.trimOpen = false;
         if (appState.commandCenterOpen && appState.commandCenterScreen === screen) {
             appState.commandCenterOpen = false;
             return ;
@@ -78,6 +85,7 @@ Singleton {
     }
 
     function toggleBinds() {
+        appState.trimOpen = false;
         if (appState.bindsOpen) {
             appState.bindsOpen = false;
             return ;
@@ -91,6 +99,8 @@ Singleton {
     }
 
     function toggleWallhaven() {
+        appState.trimOpen = false;
+        refreshCrops();
         if (appState.wallhavenOpen) {
             appState.wallhavenOpen = false;
             return;
@@ -103,6 +113,8 @@ Singleton {
     }
 
     function toggleBackground() {
+        appState.trimOpen = false;
+        refreshCrops();
         if (appState.backgroundOpen) {
             appState.backgroundOpen = false;
             return;
@@ -112,6 +124,49 @@ Singleton {
         appState.bindsOpen = false;
         appState.wallhavenOpen = false;
         appState.backgroundOpen = true;
+    }
+
+    function openTrim(request) {
+        refreshCrops();
+        appState.trimRequest = request;
+        appState.trimScreen = request?.screen ?? appState.activeScreen()?.name ?? "";
+        appState.commandCenterOpen = false;
+        appState.bindsOpen = false;
+        appState.trimOpen = true;
+    }
+
+    function closeTrim() {
+        appState.trimOpen = false;
+        appState.trimScreen = "";
+        appState.trimRequest = ({});
+    }
+
+    function hideUiForTrim() {
+        appState.trimOpen = false;
+        appState.wallhavenOpen = false;
+        appState.backgroundOpen = false;
+        appState.commandCenterOpen = false;
+        appState.bindsOpen = false;
+    }
+
+    function parseCrops() {
+        try {
+            var obj = JSON.parse(cropsFile.text());
+            appState.savedCrops = obj && typeof obj === "object" ? obj : ({});
+        } catch (e) {
+            appState.savedCrops = ({});
+        }
+    }
+
+    function refreshCrops() {
+        cropsFile.reload();
+        cropsFile.waitForJob();
+        parseCrops();
+    }
+
+    function cropFor(key) {
+        var crops = appState.savedCrops;
+        return crops && key && crops[key] ? String(crops[key]) : "";
     }
 
     readonly property MprisPlayer activePlayer: Mpris.players.values.find((p) => p.isPlaying) ?? Mpris.players.values[0] ?? null
@@ -152,6 +207,23 @@ Singleton {
         id: bindsConfig
 
         path: Quickshell.env("HOME") + "/.config/hypr/hyprland.lua"
+    }
+
+    FileView {
+        id: cropsFile
+
+        path: Quickshell.env("HOME") + "/.local/state/theming/crops.json"
+        watchChanges: true
+        onFileChanged: {
+            cropsFile.reload();
+            cropsFile.waitForJob();
+            appState.parseCrops();
+        }
+        Component.onCompleted: {
+            cropsFile.reload();
+            cropsFile.waitForJob();
+            appState.parseCrops();
+        }
     }
 
     Process {

@@ -8,6 +8,7 @@ import "overlays/command-center"
 import "overlays/keybinds"
 import "overlays/wallhaven"
 import "overlays/wallpaper"
+import "overlays/trim"
 
 ShellRoot {
     Bar { }
@@ -19,6 +20,8 @@ ShellRoot {
     WallhavenOverlay { }
 
     WallpaperOverlay { }
+
+    TrimOverlay { }
 
     IpcHandler {
         target: "shell"

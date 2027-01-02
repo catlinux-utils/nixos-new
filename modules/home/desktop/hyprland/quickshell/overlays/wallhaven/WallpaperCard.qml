@@ -11,6 +11,7 @@ Rectangle {
 
     signal applyRequested()
     signal downloadRequested()
+    signal trimRequested()
 
     height: cardCol.implicitHeight + 8
     radius: 6
@@ -110,6 +111,37 @@ Rectangle {
                 color: Theme.col3
                 font.pixelSize: Theme.fontSize - 2
                 font.family: Theme.fontFamily
+            }
+
+            Rectangle {
+                width: 20
+                height: 20
+                radius: 4
+                color: trimMouseArea.containsMouse ? Qt.alpha(Theme.col14, 0.25) : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "✂"
+                    color: Theme.col11
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+
+                MouseArea {
+                    id: trimMouseArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: card.trimRequested()
+                }
+
+                ToolTip {
+                    visible: trimMouseArea.containsMouse
+                    delay: 400
+                    text: "Trim wallpaper…"
+                }
+
             }
 
             Rectangle {

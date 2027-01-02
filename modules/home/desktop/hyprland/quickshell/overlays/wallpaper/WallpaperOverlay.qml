@@ -41,7 +41,7 @@ Variants {
         }
 
         screen: modelData
-        visible: AppState.backgroundOpen && AppState.backgroundScreen === modelData.name
+        visible: AppState.backgroundOpen && AppState.backgroundScreen === modelData.name && !AppState.trimOpen
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: 760
@@ -134,11 +134,22 @@ Variants {
                                 }
                             }
                         }
+                        var width = Number(item.ImageWidth || 0);
+                        var height = Number(item.ImageHeight || 0);
+                        if ((!width || !height) && typeof item.ImageSize === "string") {
+                            var m = /^(\d+)x(\d+)$/.exec(item.ImageSize);
+                            if (m) {
+                                width = parseInt(m[1], 10);
+                                height = parseInt(m[2], 10);
+                            }
+                        }
                         list.push({
                             "path": path,
                             "name": path.substring(path.lastIndexOf("/") + 1),
                             "file_size": item.FileSize || 0,
                             "modified": parseStamp(item.FileModifyDate),
+                            "width": width,
+                            "height": height,
                             "tags": tags,
                             "nsfw": nsfw,
                             "thumb": fileUrl(path)
@@ -162,13 +173,43 @@ Variants {
                 status = list.length + (list.length === 1 ? " wallpaper" : " wallpapers");
         }
 
+        function aspectMatches(w, h, tw, th) {
+            if (!w || !h || !tw || !th)
+                return true;
+            var l = w * th;
+            var r = h * tw;
+            return Math.abs(l - r) * 1000 <= Math.min(l, r);
+        }
+
+        function requestTrim(entry) {
+            if (!entry || !entry.path || !entry.width || !entry.height)
+                return;
+            AppState.openTrim({
+                "kind": "local",
+                "path": entry.path,
+                "cropKey": entry.path,
+                "image": entry.thumb,
+                "name": entry.name,
+                "width": entry.width,
+                "height": entry.height,
+                "targetWidth": modelData.width,
+                "targetHeight": modelData.height,
+                "screen": modelData.name
+            });
+        }
+
         function applyEntry(entry) {
             if (applyProc.running || !entry || !entry.path)
                 return;
+            var crop = AppState.cropFor(entry.path);
+            if (crop === "" && !aspectMatches(entry.width, entry.height, modelData.width, modelData.height)) {
+                requestTrim(entry);
+                return;
+            }
             applyingPath = entry.path;
             status = "Applying " + entry.name + "…";
             applyProc.entryName = entry.name;
-            applyProc.command = ["wallswitch", entry.path];
+            applyProc.command = ["wallswitch", entry.path, modelData.width + "x" + modelData.height, crop];
             applyProc.running = true;
         }
 
@@ -183,7 +224,7 @@ Variants {
             command: [
                 "sh",
                 "-c",
-                'dir="$1"; [ -d "$dir" ] || { printf "[]"; exit 0; }; exec exiftool -r -j -q -q -m -ext png -ext jpg -ext jpeg -ext webp -ext gif -ext bmp "-FileSize#" "-FileModifyDate#" -Subject -Keywords -XMP:Label "$dir"',
+                'dir="$1"; [ -d "$dir" ] || { printf "[]"; exit 0; }; exec exiftool -r -j -q -q -m -ext png -ext jpg -ext jpeg -ext webp -ext gif -ext bmp "-FileSize#" "-FileModifyDate#" -ImageWidth -ImageHeight -ImageSize -Subject -Keywords -XMP:Label "$dir"',
                 "sh",
                 wallpaperWindow.folder
             ]
@@ -343,6 +384,7 @@ Variants {
                                 blurred: wallpaperWindow.blurNsfw && modelData.nsfw
                                 width: (resultsGrid.width - resultsGrid.spacing * (resultsGrid.columns - 1)) / resultsGrid.columns
                                 onApplyRequested: wallpaperWindow.applyEntry(modelData)
+                                onTrimRequested: wallpaperWindow.requestTrim(modelData)
                             }
 
                         }

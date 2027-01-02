@@ -20,22 +20,192 @@ in
       {
         home.packages = [
           pkgs.unstable.matugen
+          pkgs.imagemagick # walltrim crops wallpapers to the monitor aspect ratio
           pkgs.exiftool # wallpaper tag metadata (written by wallhaven-get, read by the switcher)
           pkgs.libnotify # notify-send for wallswitch failure reports (mako displays)
-          # wallswitch: copy, restart hyprpaper (pins protocol-incompatible, no IPC), re-render; fail-soft per step
+          # walltrim <input> <output> [<width>x<height>] [<w>x<h>+<x>+<y>]:
+          # crop the explicit region if given, else center-crop to the monitor
+          # aspect ratio (preserving resolution), or copy unchanged when it already fits;
+          # target defaults to the focused Hyprland monitor
+          (pkgs.writeShellScriptBin "walltrim" ''
+            set -eu
+            if [ "$#" -lt 2 ] || [ "$#" -gt 4 ]; then
+              echo "usage: walltrim <input> <output> [<width>x<height>] [<w>x<h>+<x>+<y>]" >&2
+              exit 2
+            fi
+            src="$1"
+            out="$2"
+            target="''${3:-}"
+            crop="''${4:-}"
+            if [ ! -f "$src" ]; then
+              echo "walltrim: no such file: $src" >&2
+              exit 1
+            fi
+            mkdir -p "$(dirname "$out")"
+            if [ -z "$crop" ]; then
+              if [ -z "$target" ] && command -v hyprctl >/dev/null 2>&1; then
+                target="$(hyprctl monitors -j 2>/dev/null | ${pkgs.jq}/bin/jq -r '([.[] | select(.focused == true)][0] // .[0]) | "\(.width)x\(.height)"' 2>/dev/null || true)"
+              fi
+              case "$target" in
+                [0-9]*x[0-9]*) ;;
+                *)
+                  cp -f -- "$src" "$out"
+                  exit 0
+                  ;;
+              esac
+              tw="''${target%%x*}"
+              th="''${target#*x}"
+              case "$tw$th" in
+                *[!0-9]* | "")
+                  cp -f -- "$src" "$out"
+                  exit 0
+                  ;;
+              esac
+            fi
+            dims="$(${pkgs.imagemagick}/bin/magick identify -format '%w %h' "''${src}[0]" 2>/dev/null | head -n1 || true)"
+            iw="''${dims%% *}"
+            ih="''${dims##* }"
+            case "$iw$ih" in
+              *[!0-9]* | "")
+                cp -f -- "$src" "$out"
+                exit 0
+                ;;
+            esac
+            geo=""
+            if [ -n "$crop" ]; then
+              case "$crop" in
+                *x*+*+*)
+                  cw="''${crop%%x*}"
+                  rest="''${crop#*x}"
+                  ch="''${rest%%+*}"
+                  rest="''${rest#*+}"
+                  cx="''${rest%%+*}"
+                  cy="''${rest#*+}"
+                  ;;
+                *)
+                  echo "walltrim: bad crop: $crop" >&2
+                  exit 2
+                  ;;
+              esac
+              for part in "$cw" "$ch" "$cx" "$cy"; do
+                case "$part" in
+                  "" | *[!0-9]*)
+                    echo "walltrim: bad crop: $crop" >&2
+                    exit 2
+                    ;;
+                esac
+              done
+              if [ "$cw" -lt 1 ] || [ "$ch" -lt 1 ] || [ "$cx" -lt 0 ] || [ "$cy" -lt 0 ] || [ $((cx + cw)) -gt "$iw" ] || [ $((cy + ch)) -gt "$ih" ]; then
+                echo "walltrim: crop out of bounds: $crop (image ''${iw}x''${ih})" >&2
+                exit 2
+              fi
+              if [ "$cx" -eq 0 ] && [ "$cy" -eq 0 ] && [ "$cw" -eq "$iw" ] && [ "$ch" -eq "$ih" ]; then
+                geo="same"
+              else
+                geo="$cw $ch $cx $cy"
+              fi
+            else
+              geo="$(awk -v iw="$iw" -v ih="$ih" -v tw="$tw" -v th="$th" 'BEGIN {
+                l = iw * th; r = ih * tw;
+                d = l - r; if (d < 0) d = -d;
+                m = l < r ? l : r;
+                if (d * 1000 <= m) { print "same"; exit }
+                if (l > r) { cw = int(ih * tw / th + 0.5); ch = ih; }
+                else { cw = iw; ch = int(iw * th / tw + 0.5); }
+                if (cw > iw) cw = iw;
+                if (ch > ih) ch = ih;
+                if (cw < 1) cw = 1;
+                if (ch < 1) ch = 1;
+                x = int((iw - cw) / 2); y = int((ih - ch) / 2);
+                print cw, ch, x, y;
+              }')"
+            fi
+            if [ "$geo" = "same" ]; then
+              cp -f -- "$src" "$out"
+              exit 0
+            fi
+            set -- $geo
+            cw="$1"
+            ch="$2"
+            x="$3"
+            y="$4"
+            case "''${src##*.}" in
+              [Jj][Pp][Gg] | [Jj][Pp][Ee][Gg]) fmt="jpeg" ;;
+              [Ww][Ee][Bb][Pp]) fmt="webp" ;;
+              [Gg][Ii][Ff]) fmt="gif" ;;
+              [Bb][Mm][Pp]) fmt="bmp" ;;
+              *) fmt="png" ;;
+            esac
+            tmp="''${out}.trim.$$"
+            trap 'rm -f -- "$tmp"' EXIT
+            case "$fmt" in
+              png) magick_args=(-define png:compression-level=1) ;;
+              jpeg | webp) magick_args=(-quality 95) ;;
+              *) magick_args=() ;;
+            esac
+            if ! ${pkgs.imagemagick}/bin/magick "''${src}[0]" -crop "''${cw}x''${ch}+''${x}+''${y}" +repage "''${magick_args[@]}" "$fmt:$tmp" >/dev/null 2>&1; then
+              rm -f -- "$tmp"
+              cp -f -- "$src" "$out"
+              echo "walltrim: could not crop $src, copied original" >&2
+              exit 0
+            fi
+            mv -f -- "$tmp" "$out"
+          '')
+          # wallcrop-save <key> <w>x<h>+<x>+<y>: remember a crop region per wallpaper
+          (pkgs.writeShellScriptBin "wallcrop-save" ''
+            set -eu
+            if [ "$#" -ne 2 ] || [ -z "$2" ]; then
+              echo "usage: wallcrop-save <key> <w>x<h>+<x>+<y>" >&2
+              exit 2
+            fi
+            key="$1"
+            crop="$2"
+            file="${stateDir}/crops.json"
+            mkdir -p "$(dirname "$file")"
+            base="$(${pkgs.jq}/bin/jq -c '.' "$file" 2>/dev/null || printf '{}')"
+            tmp="''${file}.tmp.$$"
+            trap 'rm -f -- "$tmp"' EXIT
+            printf '%s' "$base" | ${pkgs.jq}/bin/jq --arg k "$key" --arg c "$crop" '.[$k] = $c' > "$tmp"
+            mv -f -- "$tmp" "$file"
+          '')
+          # wallswitch: trim to monitor aspect, restart hyprpaper (pins protocol-incompatible, no IPC), re-render; fail-soft per step
           (pkgs.writeShellScriptBin "wallswitch" ''
             set -eu
             log="${cacheDir}/wallswitch.log"
             note() { command -v notify-send >/dev/null && notify-send -u critical wallswitch "$1" || true; }
             mkdir -p ${cacheDir} ${stateDir} ${homeDir}/.config/Kvantum/matugen
-            if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-              echo "[$(date +%T)] error: usage: wallswitch <image> (got: $*)" >> "$log"
+            if [ "$#" -lt 1 ] || [ "$#" -gt 3 ] || [ ! -f "$1" ]; then
+              echo "[$(date +%T)] error: usage: wallswitch <image> [<width>x<height>] [<w>x<h>+<x>+<y>] (got: $*)" >> "$log"
               note "bad arguments: $*"
               exit 1
             fi
+            target="''${2:-}"
+            crop="''${3:-}"
+            src_key="$(realpath -s -- "$1" 2>/dev/null || printf '%s' "$1")"
+            if [ -z "$crop" ] && [ -r ${stateDir}/crops.json ]; then
+              crop="$(${pkgs.jq}/bin/jq -r --arg k "$src_key" '.[$k] // empty' ${stateDir}/crops.json 2>/dev/null || true)"
+            fi
             echo "[$(date +%T)] switching to $1" >> "$log"
-            # cp inherits store mode: keep copy writable
-            cp -f -- "$1" ${current} || { echo "[$(date +%T)] error: cp failed" >> "$log"; note "copy failed"; exit 1; }
+            mkdir -p "${cacheDir}/trim"
+            cache_key="$(printf '%s|%s|%s' "$src_key" "$target" "$crop" | ${pkgs.coreutils}/bin/sha256sum | cut -d' ' -f1)"
+            cache_file="${cacheDir}/trim/$cache_key"
+            if [ -f "$cache_file" ] && [ ! "$1" -nt "$cache_file" ]; then
+              cp -f -- "$cache_file" ${current} || { echo "[$(date +%T)] error: copy failed" >> "$log"; note "copy failed"; exit 1; }
+            else
+              tmp_cache="''${cache_file}.tmp.$$"
+              if walltrim "$1" "$tmp_cache" "$target" "$crop"; then
+                mv -f -- "$tmp_cache" "$cache_file"
+                cp -f -- "$cache_file" ${current} || { echo "[$(date +%T)] error: copy failed" >> "$log"; note "copy failed"; exit 1; }
+              else
+                rm -f -- "$tmp_cache"
+                echo "[$(date +%T)] error: trim failed" >> "$log"
+                note "copy failed"
+                exit 1
+              fi
+            fi
+            if [ -n "$crop" ]; then
+              wallcrop-save "$src_key" "$crop" || true
+            fi
             chmod 600 ${current}
             # retry: restart can race previous stop job
             ok=""
@@ -60,16 +230,18 @@ in
               note "palette render failed — check $log"
             fi
           '')
-          # wallhaven-get <url> [apply|download]: save to wallpaper folder, optionally switch;
+          # wallhaven-get <url> [apply|download] [<width>x<height>] [<w>x<h>+<x>+<y>]: save to wallpaper folder, optionally switch;
           # wallhaven downloads get top tags in the filename, all tags in XMP Subject and purity in XMP Label
           (pkgs.writeShellScriptBin "wallhaven-get" ''
             set -eu
-            if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-              echo "usage: wallhaven-get <url> [apply|download]" >&2
+            if [ "$#" -lt 1 ] || [ "$#" -gt 4 ]; then
+              echo "usage: wallhaven-get <url> [apply|download] [<width>x<height>] [<w>x<h>+<x>+<y>]" >&2
               exit 2
             fi
             url="$1"
             mode="''${2:-apply}"
+            target="''${3:-}"
+            crop="''${4:-}"
             dir="${homeDir}/Pictures/Wallpapers"
             base="''${url##*/}"
             base="''${base%%\?*}"
@@ -155,7 +327,10 @@ in
                 echo "wallhaven-get: wallswitch not found" >&2
                 exit 1
               fi
-              wallswitch "$dest"
+              wallswitch "$dest" "$target" "$crop"
+              if [ -n "$crop" ]; then
+                wallcrop-save "$url" "$crop" || true
+              fi
             fi
           '')
         ];
@@ -221,6 +396,7 @@ in
             Type = "oneshot";
             ExecStart = pkgs.writeShellScript "matugen-palette-start" ''
               mkdir -p ${stateDir} ${cacheDir} ${homeDir}/.config/Kvantum/matugen
+              [ -f ${stateDir}/crops.json ] || printf '{}\n' > ${stateDir}/crops.json
               # install -m, not cp (store mode would break later copies)
               [ -f ${current} ] || install -m 600 ${cfg.home.theming.wallpaper} ${current}
               exec ${pkgs.unstable.matugen}/bin/matugen image ${current} ${matugenFlags}

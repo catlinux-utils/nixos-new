@@ -159,7 +159,7 @@ Variants {
         })[openFilter] ?? ""
 
         screen: modelData
-        visible: AppState.wallhavenOpen && AppState.wallhavenScreen === modelData.name
+        visible: AppState.wallhavenOpen && AppState.wallhavenScreen === modelData.name && !AppState.trimOpen
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: 760
@@ -388,14 +388,69 @@ Variants {
             runSearch(1);
         }
 
+        function entryDims(entry) {
+            var w = Number(entry?.dimension_x || 0);
+            var h = Number(entry?.dimension_y || 0);
+            if ((!w || !h) && entry && typeof entry.resolution === "string") {
+                var m = /^(\d+)x(\d+)$/.exec(entry.resolution);
+                if (m) {
+                    w = parseInt(m[1], 10);
+                    h = parseInt(m[2], 10);
+                }
+            }
+            return {
+                "width": w,
+                "height": h
+            };
+        }
+
+        function aspectMatches(w, h, tw, th) {
+            if (!w || !h || !tw || !th)
+                return true;
+            var l = w * th;
+            var r = h * tw;
+            return Math.abs(l - r) * 1000 <= Math.min(l, r);
+        }
+
+        function requestTrim(entry) {
+            if (!entry || !entry.path)
+                return;
+            var dims = entryDims(entry);
+            if (!dims.width || !dims.height)
+                return;
+            AppState.openTrim({
+                "kind": "wallhaven",
+                "url": entry.path,
+                "cropKey": entry.path,
+                "image": entry.thumbs?.large ?? entry.thumbs?.original ?? entry.path ?? "",
+                "name": entry.id ?? "",
+                "width": dims.width,
+                "height": dims.height,
+                "targetWidth": modelData.width,
+                "targetHeight": modelData.height,
+                "screen": modelData.name
+            });
+        }
+
         function download(entry, mode) {
             if (downloadProcess.running || !entry || !entry.path)
                 return;
+            var crop = "";
+            if (mode === "apply") {
+                crop = AppState.cropFor(entry.path);
+                if (crop === "") {
+                    var dims = entryDims(entry);
+                    if (dims.width > 0 && dims.height > 0 && !aspectMatches(dims.width, dims.height, modelData.width, modelData.height)) {
+                        requestTrim(entry);
+                        return;
+                    }
+                }
+            }
             downloadingId = entry.id;
             status = (mode === "apply" ? "Downloading + setting " : "Downloading ") + entry.id + "…";
             downloadProcess.entryId = entry.id;
             downloadProcess.mode = mode;
-            downloadProcess.command = ["wallhaven-get", entry.path, mode];
+            downloadProcess.command = ["wallhaven-get", entry.path, mode, modelData.width + "x" + modelData.height, crop];
             downloadProcess.running = true;
         }
 
@@ -833,6 +888,7 @@ Variants {
                                 width: (resultsGrid.width - resultsGrid.spacing * (resultsGrid.columns - 1)) / resultsGrid.columns
                                 onApplyRequested: wallhavenWindow.download(modelData, "apply")
                                 onDownloadRequested: wallhavenWindow.download(modelData, "download")
+                                onTrimRequested: wallhavenWindow.requestTrim(modelData)
                             }
 
                         }
